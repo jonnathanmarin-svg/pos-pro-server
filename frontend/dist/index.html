@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2563eb">
+<link rel="manifest" href="manifest.json">
+<title>POS PRO v3.0 - EL RINCON DEL ASEO</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%232563eb'/><text x='16' y='22' text-anchor='middle' fill='white' font-size='14' font-weight='bold'>P</text></svg>">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,-apple-system,sans-serif;background:#f1f5f9;color:#1e293b;overflow:hidden;height:100vh}
+#root{height:100vh}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:#f1f5f9;border-radius:4px}::-webkit-scrollbar-thumb{background:#94a3b8;border-radius:4px}::-webkit-scrollbar-thumb:hover{background:#64748b}
+.fade{animation:fade .2s ease}@keyframes fade{from{opacity:0}to{opacity:1}}
+.spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+input,select,textarea{font-family:inherit}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px 12px}
+th{background:#f8fafc;font-weight:600;font-size:12px;text-transform:uppercase;color:#64748b;border-bottom:2px solid #e2e8f0}
+td{border-bottom:1px solid #f1f5f9;font-size:13px}
+tr:hover td{background:#f8fafc}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-p{background:#2563eb;color:#fff}.btn-p:hover:not(:disabled){background:#1d4ed8}
+.btn-s{background:#fff;color:#374151;border:1px solid #d1d5db}.btn-s:hover{background:#f9fafb}
+.btn-d{background:#dc2626;color:#fff}.btn-d:hover{background:#b91c1c}
+.btn-g{background:#059669;color:#fff}.btn-g:hover{background:#047857}
+.btn-sm{padding:4px 10px;font-size:12px;border-radius:6px}
+.inp{width:100%;padding:8px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;outline:none;transition:border .15s}
+.inp:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.card{background:#fff;border-radius:12px;border:1px solid #e2e8f0;overflow:hidden}
+.badge{display:inline-flex;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600}
+.bg-blue{background:#dbeafe;color:#1e40af}.bg-green{background:#d1fae5;color:#065f46}
+.bg-red{background:#fee2e2;color:#991b1b}.bg-yellow{background:#fef3c7;color:#92400e}
+.bg-purple{background:#ede9fe;color:#5b21b6}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:#fff;border-radius:16px;max-height:90vh;overflow:auto;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.sidebar{width:210px;background:#fff;border-right:1px solid #e2e8f0;display:flex;flex-direction:column;height:100%;flex-shrink:0}
+.sb-item{display:flex;align-items:center;gap:10px;padding:10px 16px;font-size:13px;cursor:pointer;transition:all .1s;border:none;background:none;width:100%;text-align:left;color:#475569}
+.sb-item:hover{background:#f1f5f9}.sb-active{background:#eff6ff!important;color:#2563eb;font-weight:600;border-right:3px solid #2563eb}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat-card{background:#fff;border-radius:12px;border:1px solid #e2e8f0;padding:16px;display:flex;align-items:center;gap:14px}
+.stat-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;flex-shrink:0}
+.toast{position:fixed;top:16px;right:16px;z-index:100;padding:12px 20px;border-radius:10px;color:#fff;font-size:13px;font-weight:600;animation:slideR .3s ease}
+@keyframes slideR{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+@media(max-width:768px){.sidebar{display:none;position:fixed;top:0;left:0;bottom:0;z-index:999;width:260px;box-shadow:0 0 40px rgba(0,0,0,.3)}.sidebar.open{display:flex}.grid4{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.modal{max-width:100%;margin:8px}table{font-size:12px}th,td{padding:6px 8px}.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:998}.sidebar-overlay.open{display:block}.mobile-header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:#2563eb;color:#fff}.mobile-header button{background:none;border:none;color:#fff;font-size:24px;cursor:pointer;padding:4px}.mobile-header h2{font-size:15px;font-weight:700}}
+@media(min-width:769px){.mobile-header{display:none}.sidebar-overlay{display:none!important}}
+.scanner-overlay{position:fixed;inset:0;z-index:9999;background:#000;display:flex;flex-direction:column}
+.scanner-header{padding:12px 16px;display:flex;justify-content:space-between;align-items:center;color:#fff}
+.scanner-close{background:rgba(255,255,255,.2);color:#fff;border:none;padding:8px 16px;border-radius:8px;font-weight:600;cursor:pointer;font-size:14px}
+.btn-pdf{background:#dc2626;color:#fff;display:inline-flex;align-items:center;gap:4px}.btn-pdf:hover{background:#b91c1c}
+.btn-share{background:#059669;color:#fff;display:inline-flex;align-items:center;gap:4px}.btn-share:hover{background:#047857}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script type="text/babel">
+const {useState,useEffect,useRef,useCallback,useMemo}=React;
+// ═══════ API ═══════
+const API='/api';
+const T={get:()=>localStorage.getItem('pos_token'),set:t=>{t?localStorage.setItem('pos_token',t):localStorage.removeItem('pos_token')}};
+async function api(url,opt={}){
+  const h={'Content-Type':'application/json',...(opt.headers||{})};
+  const tk=T.get();if(tk)h['Authorization']='Bearer '+tk;
+  const r=await fetch(API+url,{...opt,headers:h});
+  if(r.status===401){T.set(null);location.reload();return}
+  if(r.status===204)return{};
+  const ct=r.headers.get('content-type')||'';
+  if(ct.includes('spreadsheet')||ct.includes('octet')){return r.blob()}
+  const d=await r.json();if(!r.ok)throw new Error(d.error||'Error');return d;
+}
+const GET=u=>api(u),POST=(u,d)=>api(u,{method:'POST',body:JSON.stringify(d)}),PUT=(u,d)=>api(u,{method:'PUT',body:JSON.stringify(d)}),DEL=u=>api(u,{method:'DELETE'});
+const fmt=n=>new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(n||0);
+const rnd=v=>Math.round(parseFloat(v||0));
+const fmtD=d=>{if(!d)return'-';const x=new Date(d);return x.toLocaleDateString('es-CO',{day:'2-digit',month:'short',year:'numeric'})};
+
+// ═══════ PDF GENERATOR (jsPDF) ═══════
+const generatePDF=(sale,items,config={})=>{
+  const jsPDF=window.jspdf?.jsPDF;if(!jsPDF){toast('jsPDF no disponible','error');return null}
+  const doc=new jsPDF();const W=doc.internal.pageSize.getWidth();
+  doc.setFillColor(30,64,175);doc.rect(0,0,W,32,'F');
+  doc.setTextColor(255,255,255);doc.setFontSize(18);doc.setFont('helvetica','bold');
+  doc.text(config.nombre_negocio||'POS PRO',14,14);
+  doc.setFontSize(9);doc.setFont('helvetica','normal');
+  doc.text(config.direccion||'',14,21);
+  doc.text('Tel: '+(config.telefono||'')+' | NIT: '+(config.rfc||''),14,27);
+  doc.setFontSize(14);doc.setFont('helvetica','bold');
+  doc.text('FACTURA',W-14,14,{align:'right'});
+  doc.setFontSize(11);doc.text(sale.folio||'',W-14,21,{align:'right'});
+  doc.setFontSize(9);doc.setFont('helvetica','normal');
+  doc.text((sale.created_at||'').substring(0,19),W-14,27,{align:'right'});
+  let y=42;
+  doc.setFillColor(241,245,249);doc.rect(10,y-4,W-20,18,'F');
+  doc.setTextColor(30,41,59);doc.setFontSize(9);
+  doc.setFont('helvetica','bold');doc.text('CLIENTE:',14,y+3);
+  doc.setFont('helvetica','normal');doc.text(sale.cliente_nombre||'CONSUMIDOR FINAL',42,y+3);
+  doc.setFont('helvetica','bold');doc.text('Cajero:',120,y+3);
+  doc.setFont('helvetica','normal');doc.text(sale.usuario_nombre||'',142,y+3);
+  const pL={efectivo:'Efectivo',tarjeta:'Tarjeta',transferencia:'Transferencia',credito:'Crédito'};
+  doc.setFont('helvetica','bold');doc.text('Pago:',120,y+10);
+  doc.setFont('helvetica','normal');doc.text(pL[sale.metodo_pago]||sale.metodo_pago||'',138,y+10);
+  y+=22;
+  doc.setFillColor(30,64,175);doc.rect(10,y,W-20,8,'F');
+  doc.setTextColor(255,255,255);doc.setFontSize(8);doc.setFont('helvetica','bold');
+  doc.text('PRODUCTO',14,y+6);doc.text('CANT.',110,y+6,{align:'right'});
+  doc.text('P.UNIT.',140,y+6,{align:'right'});doc.text('SUBTOTAL',W-14,y+6,{align:'right'});
+  y+=12;let sub=0;
+  doc.setTextColor(30,41,59);doc.setFont('helvetica','normal');doc.setFontSize(9);
+  (items||[]).forEach((it,i)=>{
+    if(y>270){doc.addPage();y=20}
+    if(i%2===0){doc.setFillColor(248,250,252);doc.rect(10,y-4,W-20,8,'F')}
+    doc.setTextColor(30,41,59);
+    const c=parseInt(it.cantidad)||0,p=parseInt(it.precio_unitario)||0,b=c*p;sub+=b;
+    doc.text((it.producto_nombre||'').substring(0,32),14,y+2);
+    doc.text(String(c),110,y+2,{align:'right'});
+    doc.text('$'+p.toLocaleString('es-CO'),140,y+2,{align:'right'});
+    doc.text('$'+b.toLocaleString('es-CO'),W-14,y+2,{align:'right'});y+=8;
+  });
+  y+=2;doc.setDrawColor(226,232,240);doc.line(10,y,W-10,y);y+=8;
+  doc.setFontSize(10);doc.text('Subtotal:',150,y,{align:'right'});
+  doc.text('$'+sub.toLocaleString('es-CO'),W-14,y,{align:'right'});y+=7;
+  const desc=parseInt(sale.descuento||0);
+  if(desc>0){doc.setTextColor(220,38,38);doc.text('Descuento:',150,y,{align:'right'});
+    doc.text('-$'+desc.toLocaleString('es-CO'),W-14,y,{align:'right'});y+=7}
+  doc.setTextColor(30,41,59);y+=2;
+  doc.setFillColor(30,64,175);doc.rect(130,y-5,W-140,12,'F');
+  doc.setTextColor(255,255,255);doc.setFontSize(12);doc.setFont('helvetica','bold');
+  doc.text('TOTAL:',155,y+3,{align:'right'});
+  doc.text('$'+parseInt(sale.total).toLocaleString('es-CO'),W-16,y+3,{align:'right'});y+=18;
+  doc.setTextColor(30,41,59);doc.setFontSize(9);doc.setFont('helvetica','normal');
+  if(sale.metodo_pago==='efectivo'&&sale.monto_recibido){
+    doc.text('Recibido: $'+parseInt(sale.monto_recibido).toLocaleString('es-CO'),W-14,y,{align:'right'});y+=6;
+    doc.text('Cambio: $'+parseInt(sale.cambio).toLocaleString('es-CO'),W-14,y,{align:'right'});y+=6}
+  if(sale.es_credito){y+=4;doc.setTextColor(220,38,38);doc.setFont('helvetica','bold');doc.setFontSize(11);
+    doc.text('*** VENTA A CREDITO ***',W/2,y,{align:'center'})}
+  doc.setTextColor(148,163,184);doc.setFontSize(8);doc.setFont('helvetica','normal');
+  doc.text(config.ticket_footer||'Gracias por su compra!',W/2,275,{align:'center'});
+  doc.text('POS PRO v3.0 | '+sale.folio,W/2,280,{align:'center'});
+  return doc;
+};
+const downloadPDF=(sale,items,config)=>{const d=generatePDF(sale,items,config);if(d)d.save('Factura_'+sale.folio+'.pdf')};
+const sharePDF=(sale,items,config)=>{
+  const d=generatePDF(sale,items,config);if(!d)return;
+  const blob=d.output('blob');const file=new File([blob],'Factura_'+sale.folio+'.pdf',{type:'application/pdf'});
+  if(navigator.share){navigator.share({title:'Factura '+sale.folio,files:[file]}).catch(()=>d.save('Factura_'+sale.folio+'.pdf'))}
+  else{d.save('Factura_'+sale.folio+'.pdf')}
+};
+
+// ═══════ CAMERA BARCODE SCANNER ═══════
+const CameraScanner=({onScan,onClose})=>{
+  const ref=useRef(null);
+  useEffect(()=>{
+    if(!window.Html5Qrcode){toast('Scanner no disponible','error');onClose();return}
+    const s=new Html5Qrcode("cam-reader");ref.current=s;
+    s.start({facingMode:"environment"},{fps:10,qrbox:{width:260,height:160}},
+      (txt)=>{s.stop().then(()=>onScan(txt)).catch(()=>onScan(txt))},()=>{}
+    ).catch(()=>{toast('No se pudo acceder a la cámara','error');onClose()});
+    return()=>{if(ref.current){try{ref.current.stop()}catch(e){}}};
+  },[]);
+  return <div className="scanner-overlay">
+    <div className="scanner-header">
+      <h3 style={{fontSize:16,fontWeight:700}}>📷 Escanear Código de Barras</h3>
+      <button className="scanner-close" onClick={()=>{if(ref.current){try{ref.current.stop()}catch(e){}}onClose()}}>✕ Cerrar</button>
+    </div>
+    <div id="cam-reader" style={{flex:1}}/>
+    <div style={{padding:16,background:'#000',color:'#fff',textAlign:'center',fontSize:13,opacity:.7}}>
+      Apunta la cámara al código de barras del producto
+    </div>
+  </div>
+};
+
+// ═══════ TOAST ═══════
+let _toast;
+const Toast=()=>{const [s,setS]=useState(null);_toast=(m,t)=>setS({m,t});
+  useEffect(()=>{if(s){const x=setTimeout(()=>setS(null),3000);return()=>clearTimeout(x)}},[s]);
+  if(!s)return null;const bg=s.t==='error'?'#dc2626':s.t==='warn'?'#d97706':'#059669';
+  return <div className="toast" style={{background:bg}}>{s.m}</div>};
+const toast=(m,t='ok')=>_toast&&_toast(m,t);
+
+// ═══════ MODAL ═══════
+const Modal=({open,onClose,title,children,w})=>{if(!open)return null;
+  return <div className="modal-bg" onClick={onClose}><div className="modal fade" style={{maxWidth:w||520}} onClick={e=>e.stopPropagation()}>
+    <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'16px 20px',borderBottom:'1px solid #e2e8f0'}}>
+      <h3 style={{fontSize:16,fontWeight:700}}>{title}</h3><button onClick={onClose} style={{background:'none',border:'none',fontSize:20,cursor:'pointer',color:'#94a3b8'}}>✕</button></div>
+    <div style={{padding:20}}>{children}</div></div></div>};
+
+// ═══════ LOGIN ═══════
+const Login=({onLogin})=>{const [u,sU]=useState('');const [p,sP]=useState('');const [e,sE]=useState('');const [l,sL]=useState(false);
+  const go=async(ev)=>{ev.preventDefault();sL(true);sE('');try{const d=await POST('/auth/login',{username:u,password:p});T.set(d.token);onLogin(d.user)}catch(x){sE(x.message)}finally{sL(false)}};
+  return <div style={{minHeight:'100vh',background:'linear-gradient(135deg,#1e40af,#3b82f6)',display:'flex',alignItems:'center',justifyContent:'center'}}>
+    <div className="card fade" style={{padding:32,width:380}}>
+      <div style={{textAlign:'center',marginBottom:24}}><div style={{width:56,height:56,background:'#2563eb',borderRadius:14,display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 12px',color:'#fff',fontSize:24,fontWeight:800}}>P</div>
+        <h1 style={{fontSize:22,fontWeight:800}}>POS PRO v3.0</h1><p style={{color:'#64748b',fontSize:13}}>Sistema Punto de Venta</p></div>
+      <form onSubmit={go}><div style={{marginBottom:12}}><label style={{fontSize:12,fontWeight:600,color:'#64748b'}}>Usuario</label><input className="inp" value={u} onChange={e=>sU(e.target.value)} autoFocus/></div>
+        <div style={{marginBottom:16}}><label style={{fontSize:12,fontWeight:600,color:'#64748b'}}>Contraseña</label><input className="inp" type="password" value={p} onChange={e=>sP(e.target.value)}/></div>
+        {e&&<p style={{color:'#dc2626',fontSize:13,marginBottom:12,background:'#fee2e2',padding:8,borderRadius:8}}>{e}</p>}
+        <button className="btn btn-p" style={{width:'100%',justifyContent:'center',padding:'10px 0'}} disabled={l}>{l?'Ingresando...':'Ingresar'}</button></form>
+      <p style={{textAlign:'center',marginTop:20,fontSize:11,color:'#94a3b8'}}>Acceso seguro • v3.0</p>
+    </div></div>};
+
+// ═══════ DASHBOARD ═══════
+const Dashboard=()=>{const [d,sD]=useState(null);const [chart,sC]=useState([]);const [per,sP]=useState('semana');
+  useEffect(()=>{GET('/reports/dashboard').then(sD);GET('/reports/sales-chart?periodo=semana').then(r=>sC(Array.isArray(r)?r:r.datos||[]))},[]);
+  const loadChart=p=>{sP(p);GET('/reports/sales-chart?periodo='+p).then(r=>sC(Array.isArray(r)?r:r.datos||[]))};
+  if(!d)return <div style={{padding:40,textAlign:'center',color:'#94a3b8'}}>Cargando...</div>;
+  const maxV=Math.max(...chart.map(c=>c.total||0),1);
+  return <div className="fade" style={{padding:20,overflowY:'auto',height:'100%'}}>
+    <div className="grid4" style={{marginBottom:20}}>
+      <div className="stat-card"><div className="stat-icon" style={{background:'linear-gradient(135deg,#2563eb,#3b82f6)'}}>💰</div><div><p style={{fontSize:11,color:'#64748b',fontWeight:600}}>VENTAS HOY</p><p style={{fontSize:20,fontWeight:800}}>{fmt(d.ventas_hoy)}</p><p style={{fontSize:11,color:'#64748b'}}>{d.num_ventas_hoy} transacciones</p></div></div>
+      <div className="stat-card"><div className="stat-icon" style={{background:'linear-gradient(135deg,#059669,#10b981)'}}>📦</div><div><p style={{fontSize:11,color:'#64748b',fontWeight:600}}>PRODUCTOS</p><p style={{fontSize:20,fontWeight:800}}>{d.total_productos}</p><p style={{fontSize:11,color:'#64748b'}}>{d.productos_stock_bajo||0} stock bajo</p></div></div>
+      <div className="stat-card"><div className="stat-icon" style={{background:'linear-gradient(135deg,#d97706,#f59e0b)'}}>⚠️</div><div><p style={{fontSize:11,color:'#64748b',fontWeight:600}}>ALERTAS</p><p style={{fontSize:20,fontWeight:800}}>{d.alertas_pendientes}</p><p style={{fontSize:11,color:'#64748b'}}>pendientes</p></div></div>
+      <div className="stat-card"><div className="stat-icon" style={{background:'linear-gradient(135deg,#7c3aed,#8b5cf6)'}}>💳</div><div><p style={{fontSize:11,color:'#64748b',fontWeight:600}}>CRÉDITOS</p><p style={{fontSize:20,fontWeight:800}}>{fmt(d.creditos_pendientes)}</p><p style={{fontSize:11,color:'#64748b'}}>por cobrar</p></div></div>
+    </div>
+    {/* CHART - Feature 7: Dashboard con gráficas */}
+    <div className="card" style={{marginBottom:20}}>
+      <div style={{padding:'16px 20px',borderBottom:'1px solid #e2e8f0',display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+        <h3 style={{fontWeight:700,fontSize:15}}>📊 Tendencia de Ventas</h3>
+        <div style={{display:'flex',gap:4}}>{['semana','mes','ano'].map(p=><button key={p} className={per===p?"btn btn-p btn-sm":"btn btn-s btn-sm"} onClick={()=>loadChart(p)}>{p==='ano'?'Año':p==='mes'?'Mes':'Semana'}</button>)}</div>
+      </div>
+      <div style={{padding:20}}>
+        {chart.length>0?<div style={{display:'flex',alignItems:'flex-end',gap:6,height:180}}>
+          {chart.map((c,i)=><div key={i} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',gap:4}}>
+            <span style={{fontSize:10,fontWeight:600,color:'#1e40af'}}>{fmt(c.total)}</span>
+            <div style={{width:'100%',background:'linear-gradient(180deg,#3b82f6,#2563eb)',borderRadius:'6px 6px 0 0',height:Math.max((c.total/maxV)*140,4),transition:'height .3s'}}/>
+            <span style={{fontSize:10,color:'#64748b'}}>{c.label||c.hora||''}</span>
+          </div>)}
+        </div>:<p style={{textAlign:'center',color:'#94a3b8',padding:40}}>Sin datos de ventas</p>}
+      </div>
+    </div>
+    {/* Tendencia 7 días */}
+    {d.tendencia_7dias&&d.tendencia_7dias.length>0&&<div className="card">
+      <div style={{padding:'16px 20px',borderBottom:'1px solid #e2e8f0'}}><h3 style={{fontWeight:700,fontSize:15}}>📈 Últimos 7 Días</h3></div>
+      <div style={{padding:20}}><div style={{display:'flex',alignItems:'flex-end',gap:8,height:120}}>
+        {d.tendencia_7dias.map((t,i)=>{const mx=Math.max(...d.tendencia_7dias.map(x=>x.total||0),1);
+          return <div key={i} style={{flex:1,textAlign:'center'}}><p style={{fontSize:10,fontWeight:600}}>{fmt(t.total)}</p>
+            <div style={{background:t.total>0?'#10b981':'#e2e8f0',height:Math.max((t.total/mx)*80,2),borderRadius:4,margin:'4px auto',width:'80%'}}/>
+            <p style={{fontSize:10,color:'#64748b'}}>{(t.fecha||t.label||'').slice(5)}</p></div>})}
+      </div></div>
+    </div>}
+  </div>};
+
+// ═══════ POS - Features 1,2,3: Descuentos, Barcode, Ticket ═══════
+const POS=({onGoToCash})=>{
+  const [prods,sProds]=useState([]);const [cart,sCart]=useState([]);const [q,sQ]=useState('');const [clients,sClients]=useState([]);
+  const [selClient,sSelClient]=useState(null);const [pay,sPay]=useState('efectivo');const [showPay,sShowPay]=useState(false);
+  const [globalDesc,sGlobalDesc]=useState({tipo:'porcentaje',valor:0});const [cashOpen,sCashOpen]=useState(null);
+  const [ticket,sTicket]=useState(null);const [loading,sLoading]=useState(false);const [esCredito,sEsCredito]=useState(false);const [montoRec,sMontoRec]=useState('');const [showConfirm,sShowConfirm]=useState(false);
+  const [lastSaleData,sLastSaleData]=useState(null);
+  const barcodeRef=useRef('');const barcodeTimer=useRef(null);const searchRef=useRef(null);
+  const [showCamScan,sShowCamScan]=useState(false);
+  const handleCamScan=(code)=>{sShowCamScan(false);
+    GET('/products/barcode/'+code).then(p=>{if(p&&p.id)addToCart(p);else toast('No encontrado: '+code,'error')}).catch(()=>toast('Código no encontrado','error'))};
+
+  useEffect(()=>{
+    GET('/products').then(p=>sProds(p||[]));
+    GET('/clients').then(c=>{sClients(c||[]);const cf=(c||[]).find(x=>(x.nombre||'').toUpperCase().includes('CONSUMIDOR FINAL'));if(cf)sSelClient(String(cf.id))});
+    GET('/cashregister/current').then(c=>sCashOpen(c));
+    // Feature 2: Barcode listener
+    const handleKey=e=>{
+      if(e.target.tagName==='INPUT'&&e.target!==searchRef.current)return;
+      if(e.key==='Enter'&&barcodeRef.current.length>=8){
+        const code=barcodeRef.current;barcodeRef.current='';
+        GET('/products/barcode/'+code).then(p=>{if(p&&p.id)addToCart(p);else toast('Producto no encontrado: '+code,'error')}).catch(()=>toast('Código no encontrado','error'));
+        return;
+      }
+      if(/^\d$/.test(e.key)){barcodeRef.current+=e.key;clearTimeout(barcodeTimer.current);barcodeTimer.current=setTimeout(()=>{barcodeRef.current=''},300)}
+    };
+    window.addEventListener('keydown',handleKey);return()=>window.removeEventListener('keydown',handleKey);
+  },[cart]);
+
+  const addToCart=(p)=>{
+    sCart(prev=>{const ex=prev.find(x=>x.id===p.id);
+      if(ex)return prev.map(x=>x.id===p.id?{...x,cant:x.cant+1}:x);
+      return [...prev,{...p,cant:1,desc_tipo:'porcentaje',desc_valor:0}]});
+  };
+  const updCart=(id,field,val)=>sCart(prev=>prev.map(x=>x.id===id?{...x,[field]:val}:x));
+  const remCart=id=>sCart(prev=>prev.filter(x=>x.id!==id));
+
+  const calcItem=(item)=>{
+    const sub=item.cant*item.precio;
+    let desc=0;
+    if(item.desc_valor>0){desc=item.desc_tipo==='porcentaje'?sub*(item.desc_valor/100):item.desc_valor*item.cant}
+    return{sub,desc,total:sub-desc};
+  };
+  const subtotal=cart.reduce((s,i)=>s+calcItem(i).total,0);
+  const totalDescItems=cart.reduce((s,i)=>s+calcItem(i).desc,0);
+  const subtotalBruto=cart.reduce((s,i)=>s+calcItem(i).sub,0);
+  const globalDescMonto=globalDesc.valor>0?(globalDesc.tipo==='porcentaje'?subtotal*(globalDesc.valor/100):parseFloat(globalDesc.valor)||0):0;
+  const totalDescuento=totalDescItems+globalDescMonto;
+  const total=subtotal-globalDescMonto;
+
+  const [visCount,sVisCount]=useState(60);
+  const allFiltered=useMemo(()=>{if(!q)return prods;const lq=q.toLowerCase();return prods.filter(p=>(p.nombre||'').toLowerCase().includes(lq)||(p.codigo_barra||'').includes(q))},[prods,q]);
+  const filtered=useMemo(()=>allFiltered.slice(0,visCount),[allFiltered,visCount]);
+  useEffect(()=>{sVisCount(60)},[q]);
+  const gridRef=useRef(null);
+  useEffect(()=>{const el=gridRef.current;if(!el)return;const h=()=>{if(el.scrollTop+el.clientHeight>=el.scrollHeight-100&&visCount<allFiltered.length){sVisCount(v=>Math.min(v+40,allFiltered.length))}};el.addEventListener('scroll',h);return()=>el.removeEventListener('scroll',h)},[visCount,allFiltered.length]);
+
+  const completeSale=async()=>{
+    if(!cart.length)return toast('Carrito vacío','error');
+    if(!cashOpen){toast('Debe abrir la caja primero','error');if(onGoToCash)onGoToCash();return}
+    sLoading(true);
+    try{
+      const items=cart.map(i=>({producto_id:i.id,cantidad:i.cant,precio_unitario:i.precio,descuento_tipo:i.desc_valor>0?i.desc_tipo:null,descuento_valor:i.desc_valor||0}));
+      const mr=parseFloat(montoRec)||0;const body={items,metodo_pago:pay,cliente_id:selClient||null,descuento:globalDescMonto,descuento_tipo:globalDesc.tipo,es_credito:esCredito,monto_recibido:mr,cambio:Math.max(0,mr-total)};
+      const r=await POST('/sales',body);
+      toast('Venta '+r.folio+' completada!');
+      // Feature 3: Get ticket
+      try{const tk=await GET('/sales/'+(r.venta_id||r.id)+'/ticket');sTicket(tk);
+        const sd=await GET('/sales/'+(r.venta_id||r.id));sLastSaleData({...sd.venta,items:sd.venta?.items||[],config:sd.config||{}})}catch(e){}
+      sCart([]);sGlobalDesc({tipo:'porcentaje',valor:0});sEsCredito(false);
+      const cf=clients.find(x=>(x.nombre||'').toUpperCase().includes('CONSUMIDOR FINAL'));sSelClient(cf?String(cf.id):null);
+      sShowPay(false);sMontoRec('');sShowConfirm(false);
+      GET('/products').then(p=>sProds(p||[]));
+    }catch(e){toast(e.message,'error')}finally{sLoading(false)}
+  };
+
+  // Feature 3: Print ticket
+  const printTicket=()=>{if(!ticket)return;const w=window.open('','_blank','width=350,height=600');
+    w.document.write('<pre style="font-family:monospace;font-size:12px;width:280px;margin:0 auto">'+ticket.ticket+'</pre>');
+    w.document.write('<script>setTimeout(()=>{window.print();window.close()},500)<\/script>');w.document.close()};
+
+  return <div className="fade" style={{display:'flex',height:'100%',overflow:'hidden',position:'relative'}}>
+    {!cashOpen&&<div style={{position:'absolute',top:0,left:0,right:0,bottom:0,background:'rgba(15,23,42,0.85)',zIndex:50,display:'flex',alignItems:'center',justifyContent:'center'}}>
+      <div style={{background:'#fff',padding:40,borderRadius:16,textAlign:'center',maxWidth:400,boxShadow:'0 25px 50px rgba(0,0,0,0.25)'}}>
+        <div style={{fontSize:48,marginBottom:16}}>🔒</div>
+        <h2 style={{fontWeight:800,fontSize:20,marginBottom:8}}>Caja Cerrada</h2>
+        <p style={{color:'#64748b',fontSize:14,marginBottom:20}}>Debe abrir la caja registradora antes de realizar ventas</p>
+        <button className="btn btn-g" style={{padding:'12px 32px',fontSize:15,justifyContent:'center',width:'100%'}} onClick={()=>{if(onGoToCash)onGoToCash()}}>💰 Ir a Abrir Caja</button>
+      </div>
+    </div>}
+    {/* LEFT: Products */}
+    <div style={{flex:1,display:'flex',flexDirection:'column',borderRight:'1px solid #e2e8f0'}}>
+      <div style={{padding:'12px 16px',borderBottom:'1px solid #e2e8f0',display:'flex',gap:8,alignItems:'center'}}>
+        <span style={{fontSize:18}}>🔍</span>
+        <input ref={searchRef} className="inp" placeholder="Buscar producto o escanear código de barras..." value={q} onChange={e=>sQ(e.target.value)} autoFocus/>
+        <button className="btn btn-p btn-sm" onClick={()=>sShowCamScan(true)} title="Escanear con cámara" style={{whiteSpace:'nowrap'}}>📷 Cámara</button>
+        <span className="badge bg-blue" style={{whiteSpace:'nowrap'}}>🔗 Lector USB activo</span>
+      </div>
+      {showCamScan&&<CameraScanner onScan={handleCamScan} onClose={()=>sShowCamScan(false)}/>}
+      <div ref={gridRef} style={{flex:1,overflowY:'auto',padding:12}}>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(160px,1fr))',gap:10}}>
+          {filtered.map(p=><div key={p.id} onClick={()=>p.stock>0&&addToCart(p)} style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:10,padding:12,cursor:p.stock>0?'pointer':'not-allowed',opacity:p.stock>0?1:.5,transition:'all .15s'}}
+            onMouseOver={e=>p.stock>0&&(e.currentTarget.style.borderColor='#2563eb')} onMouseOut={e=>e.currentTarget.style.borderColor='#e2e8f0'}>
+            <p style={{fontWeight:700,fontSize:13,marginBottom:4,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{p.nombre}</p>
+            <p style={{fontSize:16,fontWeight:800,color:'#2563eb'}}>{fmt(p.precio)}</p>
+            <div style={{display:'flex',justifyContent:'space-between',marginTop:6}}>
+              <span style={{fontSize:11,color:'#64748b'}}>Stock: {p.stock}</span>
+              {p.codigo_barra&&<span style={{fontSize:10,color:'#94a3b8'}}>📊{p.codigo_barra.slice(-4)}</span>}
+            </div>
+          </div>)}
+        </div>
+        {filtered.length<allFiltered.length&&<p style={{textAlign:'center',color:'#94a3b8',padding:16,fontSize:12}}>Mostrando {filtered.length} de {allFiltered.length} productos — deslice para ver más ⬇️</p>}
+        {filtered.length===0&&<p style={{textAlign:'center',color:'#94a3b8',padding:40}}>No se encontraron productos</p>}
+      </div>
+    </div>
+    {/* RIGHT: Cart */}
+    <div style={{width:420,display:'flex',flexDirection:'column',background:'#fff'}}>
+      <div style={{padding:'12px 16px',borderBottom:'1px solid #e2e8f0',display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+        <h3 style={{fontWeight:700,fontSize:15}}>🛒 Carrito ({cart.length})</h3>
+        {!cashOpen&&<span className="badge bg-red">⚠️ Caja cerrada</span>}
+        {cashOpen&&<span className="badge bg-green">✅ Caja abierta</span>}
+      </div>
+      <div style={{flex:1,overflowY:'auto',padding:12}}>
+        {cart.length===0&&<p style={{textAlign:'center',color:'#94a3b8',padding:30}}>Escanee o seleccione productos</p>}
+        {cart.map(item=>{const c=calcItem(item);return <div key={item.id} style={{background:'#f8fafc',borderRadius:8,padding:10,marginBottom:8}}>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'start'}}>
+            <div style={{flex:1,minWidth:0}}><p style={{fontWeight:600,fontSize:13,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{item.nombre}</p><div style={{display:'flex',alignItems:'center',gap:3,marginTop:2}}>
+              <span style={{fontSize:11,color:'#64748b'}}>$</span>
+              <input type="number" value={item.precio} onChange={e=>updCart(item.id,'precio',parseFloat(e.target.value)||0)} 
+                style={{width:75,border:'1px solid #93c5fd',borderRadius:5,padding:'2px 6px',fontSize:12,textAlign:'right',background:'#eff6ff'}}/>
+              <span style={{fontSize:11,color:'#64748b'}}>c/u</span>
+            </div></div>
+            <button onClick={()=>remCart(item.id)} style={{background:'none',border:'none',color:'#dc2626',cursor:'pointer',fontSize:16}}>✕</button>
+          </div>
+          <div style={{display:'flex',alignItems:'center',gap:8,marginTop:6}}>
+            <button className="btn btn-s btn-sm" onClick={()=>item.cant>1&&updCart(item.id,'cant',item.cant-1)}>−</button>
+            <input type="number" value={item.cant} onChange={e=>updCart(item.id,'cant',Math.max(1,parseInt(e.target.value)||1))} style={{width:40,textAlign:'center',border:'1px solid #d1d5db',borderRadius:6,padding:'2px 4px',fontSize:13}}/>
+            <button className="btn btn-s btn-sm" onClick={()=>updCart(item.id,'cant',item.cant+1)}>+</button>
+            <span style={{marginLeft:'auto',fontWeight:700,fontSize:14}}>{fmt(c.total)}</span>
+          </div>
+          {/* Feature 1: Per-item discount */}
+          <div style={{display:'flex',gap:4,marginTop:6,alignItems:'center'}}>
+            <span style={{fontSize:11,color:'#64748b'}}>🏷️ Desc:</span>
+            <select value={item.desc_tipo} onChange={e=>updCart(item.id,'desc_tipo',e.target.value)} style={{fontSize:11,border:'1px solid #d1d5db',borderRadius:4,padding:'2px 4px'}}>
+              <option value="porcentaje">%</option><option value="fijo">$ Fijo</option>
+            </select>
+            <input type="number" value={item.desc_valor} onChange={e=>updCart(item.id,'desc_valor',Math.max(0,parseFloat(e.target.value)||0))} style={{width:50,fontSize:11,border:'1px solid #d1d5db',borderRadius:4,padding:'2px 4px',textAlign:'center'}}/>
+            {c.desc>0&&<span style={{fontSize:11,color:'#dc2626',fontWeight:600}}>-{fmt(c.desc)}</span>}
+          </div>
+        </div>})}
+      </div>
+      {/* Totals & Pay */}
+      <div style={{borderTop:'1px solid #e2e8f0',padding:12}}>
+        {/* Feature 1: Global discount */}
+        <div style={{display:'flex',gap:6,marginBottom:8,alignItems:'center'}}>
+          <span style={{fontSize:12,fontWeight:600}}>🏷️ Descuento global:</span>
+          <select value={globalDesc.tipo} onChange={e=>sGlobalDesc(p=>({...p,tipo:e.target.value}))} style={{fontSize:12,border:'1px solid #d1d5db',borderRadius:6,padding:'4px 6px'}}>
+            <option value="porcentaje">%</option><option value="fijo">$ Fijo</option>
+          </select>
+          <input type="number" value={globalDesc.valor} onChange={e=>sGlobalDesc(p=>({...p,valor:e.target.value}))} style={{width:60,fontSize:12,border:'1px solid #d1d5db',borderRadius:6,padding:'4px 6px',textAlign:'center'}}/>
+        </div>
+        {/* Feature 6: Credit sale */}
+        <div style={{display:'flex',gap:8,marginBottom:8,alignItems:'center'}}>
+          <select className="inp" style={{fontSize:12,flex:1}} value={selClient||''} onChange={e=>sSelClient(e.target.value||null)}>
+            <option value="">Sin cliente</option>{clients.map(c=><option key={c.id} value={c.id}>{c.nombre} {c.telefono?'('+c.telefono+')':''}</option>)}
+          </select>
+          {selClient&&<label style={{fontSize:12,display:'flex',alignItems:'center',gap:4,whiteSpace:'nowrap'}}>
+            <input type="checkbox" checked={esCredito} onChange={e=>sEsCredito(e.target.checked)}/>💳 Crédito
+          </label>}
+        </div>
+        <div style={{fontSize:13,display:'flex',flexDirection:'column',gap:3,marginBottom:10}}>
+          <div style={{display:'flex',justifyContent:'space-between'}}><span>Subtotal:</span><span>{fmt(subtotalBruto)}</span></div>
+          {totalDescuento>0&&<div style={{display:'flex',justifyContent:'space-between',color:'#dc2626'}}><span>Descuento:</span><span>-{fmt(totalDescuento)}</span></div>}
+          <div style={{display:'flex',justifyContent:'space-between',fontSize:18,fontWeight:800,paddingTop:4,borderTop:'2px solid #e2e8f0'}}><span>TOTAL:</span><span style={{color:'#2563eb'}}>{fmt(total)}</span></div>
+        </div>
+        <div style={{display:'flex',gap:6,marginBottom:8}}>
+          {['efectivo','tarjeta','transferencia','mixto'].map(m=><button key={m} className={pay===m?"btn btn-p btn-sm":"btn btn-s btn-sm"} onClick={()=>sPay(m)} style={{flex:1,textTransform:'capitalize',fontSize:11}}>{m}</button>)}
+        </div>
+        {/* Monto recibido y cambio */}
+        {pay==='efectivo'&&!esCredito&&cart.length>0&&<div style={{background:'#f0fdf4',border:'1px solid #bbf7d0',borderRadius:8,padding:10,marginBottom:8}}>
+          <div style={{display:'flex',gap:8,alignItems:'center',marginBottom:6}}>
+            <span style={{fontSize:12,fontWeight:600,whiteSpace:'nowrap'}}>💵 Recibido:</span>
+            <input type="number" value={montoRec} onChange={e=>sMontoRec(e.target.value)} placeholder={String(total)}
+              style={{flex:1,fontSize:18,fontWeight:700,textAlign:'center',border:'2px solid #86efac',borderRadius:8,padding:'6px 10px',background:'#fff'}}/>
+          </div>
+          {(parseFloat(montoRec)||0)>=total&&(parseFloat(montoRec)||0)>0&&<div style={{textAlign:'center',background:'#dcfce7',padding:8,borderRadius:6}}>
+            <span style={{fontSize:12,color:'#166534'}}>CAMBIO / DEVUELTA:</span>
+            <p style={{fontSize:22,fontWeight:800,color:'#059669'}}>{fmt(Math.max(0,(parseFloat(montoRec)||0)-total))}</p>
+          </div>}
+          {(parseFloat(montoRec)||0)>0&&(parseFloat(montoRec)||0)<total&&<p style={{fontSize:12,color:'#dc2626',textAlign:'center',marginTop:4}}>⚠️ Faltan {fmt(total-(parseFloat(montoRec)||0))}</p>}
+        </div>}
+        <button className="btn btn-g" style={{width:'100%',justifyContent:'center',padding:'12px 0',fontSize:15}} onClick={completeSale} disabled={loading||!cart.length||!cashOpen||(pay==='efectivo'&&!esCredito&&(parseFloat(montoRec)||0)<total&&montoRec!=='')}>
+          {loading?'Procesando...':esCredito?'💳 Registrar Crédito':'💰 Cobrar '+fmt(total)}
+        </button>
+      </div>
+    </div>
+    {/* Feature 3: Ticket Modal */}
+    <Modal open={!!ticket} onClose={()=>sTicket(null)} title="🧾 Ticket de Venta" w={400}>
+      {ticket&&<div>
+        <pre style={{fontFamily:'monospace',fontSize:11,background:'#f8fafc',padding:16,borderRadius:8,whiteSpace:'pre-wrap',maxHeight:400,overflow:'auto'}}>{ticket.ticket}</pre>
+        <div style={{display:'flex',gap:8,marginTop:12,flexWrap:'wrap'}}>
+          <button className="btn btn-p" onClick={printTicket}>🖨️ Imprimir Ticket</button>
+          {lastSaleData&&<button className="btn btn-pdf btn-sm" onClick={()=>downloadPDF(lastSaleData,lastSaleData.items,lastSaleData.config)}>📄 PDF</button>}
+          {lastSaleData&&<button className="btn btn-share btn-sm" onClick={()=>sharePDF(lastSaleData,lastSaleData.items,lastSaleData.config)}>📤 Compartir</button>}
+          <button className="btn btn-s" onClick={()=>{sTicket(null);sLastSaleData(null)}}>Cerrar</button>
+        </div>
+      </div>}
+    </Modal>
+  </div>};
+
+// ═══════ PRODUCTS - Feature 5: Price History ═══════
+const Products=()=>{
+  const [prods,sProds]=useState([]);const [q,sQ]=useState('');const [show,sShow]=useState(false);const [edit,sEdit]=useState(null);
+  const [cats,sCats]=useState([]);const [history,sHistory]=useState(null);const [histProd,sHistProd]=useState(null);
+  const load=()=>GET('/products').then(sProds);
+  useEffect(()=>{load();GET('/products/categories/all').then(sCats)},[]);
+  const [f,sF]=useState({nombre:'',precio:'',costo:'',stock:'',stock_minimo:'5',codigo_barra:'',categoria_id:''});
+  const openNew=()=>{sF({nombre:'',precio:'',costo:'',stock:'',stock_minimo:'5',codigo_barra:'',categoria_id:''});sEdit(null);sShow(true)};
+  const openEdit=(p)=>{sF({nombre:p.nombre,precio:p.precio,costo:p.costo||'',stock:p.stock,stock_minimo:p.stock_minimo||5,codigo_barra:p.codigo_barra||'',categoria_id:p.categoria_id||''});sEdit(p);sShow(true)};
+  const save=async()=>{try{
+    if(edit)await PUT('/products/'+edit.id,f);else await POST('/products',f);
+    toast(edit?'Producto actualizado':'Producto creado');sShow(false);load()
+  }catch(e){toast(e.message,'error')}};
+  const del=async(id)=>{if(!confirm('¿Eliminar producto?'))return;try{await DEL('/products/'+id);toast('Eliminado');load()}catch(e){toast(e.message,'error')}};
+  // Feature 5: Price History
+  const showHistory=async(p)=>{sHistProd(p);try{const h=await GET('/products/'+p.id+'/price-history');sHistory(h||[])}catch(e){sHistory([])}};
+  const [importing,sImporting]=useState(false);const fileRef=useRef(null);
+  // Import Excel
+  const downloadTemplate=async()=>{try{const r=await fetch(API+'/products/template/excel',{headers:{'Authorization':'Bearer '+T.get()}});
+    if(!r.ok)throw new Error('Error');const blob=await r.blob();const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download='plantilla_productos.xlsx';a.click();URL.revokeObjectURL(url);toast('Plantilla descargada')}catch(e){toast(e.message,'error')}};
+  const importExcel=async(ev)=>{const file=ev.target.files[0];if(!file)return;sImporting(true);
+    try{const fd=new FormData();fd.append('file',file);
+      const r=await fetch(API+'/products/import/excel',{method:'POST',headers:{'Authorization':'Bearer '+T.get()},body:fd});
+      const d=await r.json();if(!r.ok)throw new Error(d.error||'Error');
+      toast('Importados: '+d.created+' nuevos, '+d.updated+' actualizados'+(d.errors?' ('+d.errors+' errores)':''));
+      load();ev.target.value=''}catch(e){toast(e.message,'error')}finally{sImporting(false)}};
+
+  const filtered=prods.filter(p=>{const lq=q.toLowerCase();return !q||(p.nombre||'').toLowerCase().includes(lq)||(p.codigo_barra||'').includes(q)});
+  return <div className="fade" style={{padding:20,height:'100%',overflowY:'auto'}}>
+    <div style={{display:'flex',justifyContent:'space-between',marginBottom:16,alignItems:'center'}}>
+      <div style={{display:'flex',gap:8,flex:1,marginRight:16}}>
+        <input className="inp" placeholder="🔍 Buscar producto o código..." value={q} onChange={e=>sQ(e.target.value)} style={{maxWidth:350}}/>
+        <span className="badge bg-blue" style={{alignSelf:'center'}}>{filtered.length} productos</span>
+      </div>
+      <div style={{display:'flex',gap:6}}>
+        <button className="btn btn-s btn-sm" onClick={downloadTemplate} title="Descargar plantilla Excel">📥 Plantilla</button>
+        <button className="btn btn-s btn-sm" onClick={()=>fileRef.current&&fileRef.current.click()} disabled={importing}>
+          {importing?'Importando...':'📤 Importar Excel'}
+        </button>
+        <input ref={fileRef} type="file" accept=".xlsx,.xls" onChange={importExcel} style={{display:'none'}}/>
+        <button className="btn btn-p" onClick={openNew}>+ Nuevo Producto</button>
+      </div>
+    </div>
+    <div className="card"><table><thead><tr><th>Producto</th><th>Código Barras</th><th>Costo</th><th>Precio Venta</th><th>Stock</th><th>Estado</th><th>Acciones</th></tr></thead>
+      <tbody>{filtered.map(p=><tr key={p.id}>
+        <td style={{fontWeight:600}}>{p.nombre}</td>
+        <td style={{fontSize:12,color:'#64748b'}}>{p.codigo_barra||'-'}</td>
+        <td>{fmt(p.costo)}</td><td style={{fontWeight:700,color:'#2563eb'}}>{fmt(p.precio)}</td>
+        <td><span style={{fontWeight:600,color:p.stock<=p.stock_minimo?'#dc2626':'#059669'}}>{p.stock}</span><span style={{fontSize:11,color:'#94a3b8'}}>/{p.stock_minimo||5} min</span></td>
+        <td>{p.stock<=0?<span className="badge bg-red">Agotado</span>:p.stock<=p.stock_minimo?<span className="badge bg-yellow">Stock bajo</span>:<span className="badge bg-green">OK</span>}</td>
+        <td><div style={{display:'flex',gap:4}}>
+          <button className="btn btn-s btn-sm" onClick={()=>openEdit(p)} title="Editar">✏️</button>
+          <button className="btn btn-s btn-sm" onClick={()=>showHistory(p)} title="Historial de precios">📈</button>
+          <button className="btn btn-sm" style={{background:'#fee2e2',color:'#dc2626',border:'none'}} onClick={()=>del(p.id)} title="Eliminar">🗑️</button>
+        </div></td>
+      </tr>)}</tbody></table>
+      {filtered.length===0&&<p style={{textAlign:'center',padding:30,color:'#94a3b8'}}>No hay productos</p>}
+    </div>
+    {/* Modal New/Edit */}
+    <Modal open={show} onClose={()=>sShow(false)} title={edit?'✏️ Editar Producto':'📦 Nuevo Producto'}>
+      <div style={{display:'flex',flexDirection:'column',gap:12}}>
+        <div><label style={{fontSize:12,fontWeight:600}}>Nombre *</label><input className="inp" value={f.nombre} onChange={e=>sF({...f,nombre:e.target.value})}/></div>
+        <div className="grid2">
+          <div><label style={{fontSize:12,fontWeight:600}}>Costo</label><input className="inp" type="number" value={f.costo} onChange={e=>sF({...f,costo:e.target.value})}/></div>
+          <div><label style={{fontSize:12,fontWeight:600}}>Precio Venta *</label><input className="inp" type="number" value={f.precio} onChange={e=>sF({...f,precio:e.target.value})}/></div>
+        </div>
+        <div className="grid2">
+          <div><label style={{fontSize:12,fontWeight:600}}>Stock</label><input className="inp" type="number" value={f.stock} onChange={e=>sF({...f,stock:e.target.value})}/></div>
+          <div><label style={{fontSize:12,fontWeight:600}}>Stock Mínimo</label><input className="inp" type="number" value={f.stock_minimo} onChange={e=>sF({...f,stock_minimo:e.target.value})}/></div>
+        </div>
+        <div className="grid2">
+          <div><label style={{fontSize:12,fontWeight:600}}>Código de Barras</label><input className="inp" value={f.codigo_barra} onChange={e=>sF({...f,codigo_barra:e.target.value})} placeholder="Escanear o escribir"/></div>
+          
+        </div>
+        <div><label style={{fontSize:12,fontWeight:600}}>Categoría</label><select className="inp" value={f.categoria_id} onChange={e=>sF({...f,categoria_id:e.target.value})}>
+          <option value="">Sin categoría</option>{cats.map(c=><option key={c.id} value={c.id}>{c.nombre}</option>)}</select></div>
+        <button className="btn btn-p" onClick={save} style={{marginTop:8}}>{edit?'Guardar Cambios':'Crear Producto'}</button>
+      </div>
+    </Modal>
+    {/* Feature 5: Price History Modal */}
+    <Modal open={!!history} onClose={()=>{sHistory(null);sHistProd(null)}} title={'📈 Historial de Precios' +(histProd?' - '+histProd.nombre:'')} w={600}>
+      {history&&<div>{history.length===0?<p style={{textAlign:'center',color:'#94a3b8',padding:20}}>Sin cambios de precio registrados</p>:
+        <table><thead><tr><th>Fecha</th><th>Precio Anterior</th><th>Precio Nuevo</th><th>Costo Ant.</th><th>Costo Nuevo</th><th>Motivo</th></tr></thead>
+          <tbody>{history.map((h,i)=><tr key={i}>
+            <td style={{fontSize:12}}>{fmtD(h.created_at)}</td>
+            <td style={{color:'#dc2626'}}>{fmt(h.precio_anterior)}</td><td style={{color:'#059669',fontWeight:600}}>{fmt(h.precio_nuevo)}</td>
+            <td style={{fontSize:12}}>{fmt(h.costo_anterior)}</td><td style={{fontSize:12}}>{fmt(h.costo_nuevo)}</td>
+            <td style={{fontSize:12,color:'#64748b'}}>{h.motivo||'-'}</td>
+          </tr>)}</tbody></table>}
+      </div>}
+    </Modal>
+  </div>};
+
+// ═══════ CLIENTS ═══════
+const Clients=()=>{
+  const [list,sL]=useState([]);const [show,sShow]=useState(false);const [edit,sEdit]=useState(null);const [q,sQ]=useState('');
+  const [f,sF]=useState({nombre:'',telefono:'',email:'',direccion:'',rfc:'',limite_credito:0});
+  const load=()=>GET('/clients').then(sL);
+  useEffect(()=>{load()},[]);
+  const openNew=()=>{sF({nombre:'',telefono:'',email:'',direccion:'',rfc:'',limite_credito:0});sEdit(null);sShow(true)};
+  const openEdit=c=>{sF({nombre:c.nombre,telefono:c.telefono||'',email:c.email||'',direccion:c.direccion||'',rfc:c.rfc||'',limite_credito:c.limite_credito||0});sEdit(c);sShow(true)};
+  const save=async()=>{try{if(edit)await PUT('/clients/'+edit.id,f);else await POST('/clients',f);toast('Guardado');sShow(false);load()}catch(e){toast(e.message,'error')}};
+  const filtered=list.filter(c=>!q||(c.nombre||'').toLowerCase().includes(q.toLowerCase()));
+  return <div className="fade" style={{padding:20,height:'100%',overflowY:'auto'}}>
+    <div style={{display:'flex',justifyContent:'space-between',marginBottom:16}}>
+      <input className="inp" placeholder="🔍 Buscar cliente..." value={q} onChange={e=>sQ(e.target.value)} style={{maxWidth:350}}/>
+      <button className="btn btn-p" onClick={openNew}>+ Nuevo Cliente</button>
+    </div>
+    <div className="card"><table><thead><tr><th>Nombre</th><th>Teléfono</th><th>NIT/RIF</th><th>Límite Crédito</th><th>Acciones</th></tr></thead>
+      <tbody>{filtered.map(c=><tr key={c.id}><td style={{fontWeight:600}}>{c.nombre}</td><td>{c.telefono||'-'}</td><td>{c.rfc||'-'}</td>
+        <td>{fmt(c.limite_credito||0)}</td>
+        <td><button className="btn btn-s btn-sm" onClick={()=>openEdit(c)}>✏️</button></td></tr>)}</tbody></table></div>
+    <Modal open={show} onClose={()=>sShow(false)} title={edit?'Editar Cliente':'Nuevo Cliente'}>
+      <div style={{display:'flex',flexDirection:'column',gap:12}}>
+        <div><label style={{fontSize:12,fontWeight:600}}>Nombre *</label><input className="inp" value={f.nombre} onChange={e=>sF({...f,nombre:e.target.value})}/></div>
+        <div className="grid2">
+          <div><label style={{fontSize:12,fontWeight:600}}>Teléfono</label><input className="inp" value={f.telefono} onChange={e=>sF({...f,telefono:e.target.value})}/></div>
+          <div><label style={{fontSize:12,fontWeight:600}}>NIT/RIF</label><input className="inp" value={f.rfc} onChange={e=>sF({...f,rfc:e.target.value})}/></div>
+        </div>
+        <div><label style={{fontSize:12,fontWeight:600}}>Email</label><input className="inp" value={f.email} onChange={e=>sF({...f,email:e.target.value})}/></div>
+        <div><label style={{fontSize:12,fontWeight:600}}>Dirección</label><input className="inp" value={f.direccion} onChange={e=>sF({...f,direccion:e.target.value})}/></div>
+        <div><label style={{fontSize:12,fontWeight:600}}>Límite de Crédito</label><input className="inp" type="number" value={f.limite_credito} onChange={e=>sF({...f,limite_credito:e.target.value})}/></div>
+        <button className="btn btn-p" onClick={save}>{edit?'Guardar':'Crear'}</button>
+      </div>
+    </Modal>
+  </div>};
+
+// ═══════ CREDITS - Feature 6: Cuentas por Cobrar ═══════
+const Credits=()=>{
+  const [credits,sCredits]=useState([]);const [summary,sSummary]=useState({});const [payModal,sPayModal]=useState(null);const [monto,sMonto]=useState('');const [metodo,sMetodo]=useState('efectivo');const [payments,sPayments]=useState([]);const [showPays,sShowPays]=useState(null);
+  const load=()=>{GET('/credits').then(sCredits);GET('/credits/summary').then(sSummary)};
+  useEffect(()=>{load()},[]);
+  const addPayment=async()=>{if(!monto||parseFloat(monto)<=0)return toast('Ingrese monto','error');
+    try{await POST('/credits/'+payModal.id+'/payment',{monto:parseFloat(monto),metodo_pago:metodo});
+      toast('Abono registrado');sMonto('');sPayModal(null);load()}catch(e){toast(e.message,'error')}};
+  const viewPayments=async(c)=>{sShowPays(c);try{const p=await GET('/credits/'+c.id+'/payments');sPayments(p||[])}catch(e){sPayments([])}};
+
+  return <div className="fade" style={{padding:20,height:'100%',overflowY:'auto'}}>
+    <div className="grid4" style={{marginBottom:20}}>
+      <div className="stat-card"><div className="stat-icon" style={{background:'#7c3aed'}}>💳</div><div><p style={{fontSize:11,color:'#64748b',fontWeight:600}}>TOTAL POR COBRAR</p><p style={{fontSize:18,fontWeight:800}}>{fmt(summary.total_deuda)}</p></div></div>
+      <div className="stat-card"><div className="stat-icon" style={{background:'#d97706'}}>📋</div><div><p style={{fontSize:11,color:'#64748b',fontWeight:600}}>CUENTAS ACTIVAS</p><p style={{fontSize:18,fontWeight:800}}>{summary.num_cuentas||0}</p></div></div>
+      <div className="stat-card"><div className="stat-icon" style={{background:'#dc2626'}}>⏰</div><div><p style={{fontSize:11,color:'#64748b',fontWeight:600}}>VENCIDAS</p><p style={{fontSize:18,fontWeight:800}}>{summary.cuentas_vencidas||0}</p></div></div>
+      <div className="stat-card"><div className="stat-icon" style={{background:'#dc2626'}}>💸</div><div><p style={{fontSize:11,color:'#64748b',fontWeight:600}}>DEUDA VENCIDA</p><p style={{fontSize:18,fontWeight:800}}>{fmt(summary.deuda_vencida)}</p></div></div>
+    </div>
+    <div className="card"><table><thead><tr><th>Cliente</th><th>Venta</th><th>Total</th><th>Pagado</th><th>Saldo</th><th>Estado</th><th>Vence</th><th>Acciones</th></tr></thead>
+      <tbody>{credits.map(c=><tr key={c.id}>
+        <td style={{fontWeight:600}}>{c.cliente_nombre||'N/A'}</td>
+        <td style={{fontSize:12}}>{c.venta_folio||'-'}</td>
+        <td>{fmt(c.monto_total)}</td><td style={{color:'#059669'}}>{fmt(c.monto_pagado)}</td>
+        <td style={{fontWeight:700,color:'#dc2626'}}>{fmt(c.saldo)}</td>
+        <td>{c.estado==='pagada'?<span className="badge bg-green">Pagada</span>:c.estado==='parcial'?<span className="badge bg-yellow">Parcial</span>:<span className="badge bg-red">Pendiente</span>}</td>
+        <td style={{fontSize:12}}>{fmtD(c.fecha_vencimiento)}</td>
+        <td><div style={{display:'flex',gap:4}}>
+          {c.saldo>0&&<button className="btn btn-g btn-sm" onClick={()=>{sPayModal(c);sMonto(c.saldo)}}>💰 Abonar</button>}
+          <button className="btn btn-s btn-sm" onClick={()=>viewPayments(c)}>📋</button>
+        </div></td>
+      </tr>)}</tbody></table>
+      {credits.length===0&&<p style={{textAlign:'center',padding:30,color:'#94a3b8'}}>No hay cuentas por cobrar</p>}
+    </div>
+    {/* Payment Modal */}
+    <Modal open={!!payModal} onClose={()=>sPayModal(null)} title="💰 Registrar Pago de Crédito">
+      {payModal&&<div style={{display:'flex',flexDirection:'column',gap:12}}>
+        <div style={{background:'#f8fafc',padding:14,borderRadius:10,border:'1px solid #e2e8f0'}}>
+          <p style={{fontWeight:700,fontSize:15,marginBottom:6}}>{payModal.cliente_nombre}</p>
+          <p style={{fontSize:11,color:'#64748b',marginBottom:4}}>Venta: {payModal.venta_folio||'-'}</p>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:6}}>
+            <div style={{background:'#fff',padding:8,borderRadius:6,border:'1px solid #e2e8f0'}}>
+              <p style={{fontSize:10,color:'#64748b'}}>Total cuenta</p>
+              <p style={{fontWeight:700}}>{fmt(payModal.monto_total)}</p>
+            </div>
+            <div style={{background:'#fff',padding:8,borderRadius:6,border:'1px solid #e2e8f0'}}>
+              <p style={{fontSize:10,color:'#059669'}}>Ya pagado</p>
+              <p style={{fontWeight:700,color:'#059669'}}>{fmt(payModal.monto_pagado)}</p>
+            </div>
+          </div>
+          <div style={{background:'#fef2f2',padding:10,borderRadius:8,marginTop:8,textAlign:'center'}}>
+            <p style={{fontSize:11,color:'#991b1b'}}>SALDO PENDIENTE</p>
+            <p style={{fontSize:22,fontWeight:800,color:'#dc2626'}}>{fmt(payModal.saldo)}</p>
+          </div>
+        </div>
+        <div>
+          <label style={{fontSize:12,fontWeight:600}}>Monto a abonar</label>
+          <input className="inp" type="number" value={monto} onChange={e=>sMonto(e.target.value)} autoFocus 
+            style={{fontSize:20,fontWeight:700,textAlign:'center',padding:'10px 12px',marginTop:4}}/>
+          <div style={{display:'flex',gap:6,marginTop:8}}>
+            <button className="btn btn-p btn-sm" onClick={()=>sMonto(payModal.saldo)} style={{flex:1}}>💯 Pagar TODO ({fmt(payModal.saldo)})</button>
+            <button className="btn btn-s btn-sm" onClick={()=>sMonto(Math.round(payModal.saldo/2))} style={{flex:1}}>½ Mitad ({fmt(Math.round(payModal.saldo/2))})</button>
+          </div>
+        </div>
+        <div><label style={{fontSize:12,fontWeight:600}}>Método de pago</label>
+          <div style={{display:'flex',gap:6,marginTop:4}}>
+            {[['efectivo','💵 Efectivo'],['tarjeta','💳 Tarjeta'],['transferencia','🏦 Transferencia']].map(([v,l])=>
+              <button key={v} className={metodo===v?"btn btn-p btn-sm":"btn btn-s btn-sm"} onClick={()=>sMetodo(v)} style={{flex:1}}>{l}</button>
+            )}
+          </div>
+        </div>
+        <button className="btn btn-g" onClick={addPayment} style={{padding:'12px 0',fontSize:15}}>
+          💰 Registrar Abono de {fmt(parseFloat(monto)||0)}
+        </button>
+      </div>}
+    </Modal>
+    {/* Payments History */}
+    <Modal open={!!showPays} onClose={()=>sShowPays(null)} title={'📋 Abonos - '+(showPays?.cliente_nombre||'')}>
+      {payments.length===0?<p style={{textAlign:'center',color:'#94a3b8',padding:20}}>Sin abonos registrados</p>:
+        <table><thead><tr><th>Fecha</th><th>Monto</th><th>Método</th><th>Nota</th></tr></thead>
+          <tbody>{payments.map((p,i)=><tr key={i}><td style={{fontSize:12}}>{fmtD(p.created_at)}</td><td style={{fontWeight:700,color:'#059669'}}>{fmt(p.monto)}</td><td>{p.metodo_pago}</td><td style={{fontSize:12}}>{p.nota||'-'}</td></tr>)}</tbody></table>}
+    </Modal>
+  </div>};
+
+// ═══════ INVENTORY ADJUSTMENT ═══════
+const InventoryAdjust=()=>{
+  const [prods,sProds]=useState([]);const [adjustments,sAdj]=useState({});const [q,sQ]=useState('');const [loading,sL]=useState(false);
+  const [movements,sMov]=useState([]);const [showMov,sShowMov]=useState(false);const [saving,sSaving]=useState(false);
+  const load=()=>{GET('/products').then(p=>{sProds(p||[]);sAdj({})});GET('/products/inventory/movements').then(m=>sMov(m||[]))};
+  useEffect(()=>{load()},[]);
+  const filtered=prods.filter(p=>{const s=q.toLowerCase();return p.nombre.toLowerCase().includes(s)||(p.codigo_barra||'').toLowerCase().includes(s)});
+  const setStock=(pid,val)=>{const n={...adjustments};if(val===''){delete n[pid]}else{n[pid]=val}sAdj(n)};
+  const hasChanges=Object.keys(adjustments).length>0;
+  const changedCount=Object.keys(adjustments).filter(pid=>{const p=prods.find(x=>x.id==pid);return p&&parseFloat(adjustments[pid])!==parseFloat(p.stock)}).length;
+  const saveAll=async()=>{
+    const changes=Object.keys(adjustments).map(pid=>({producto_id:parseInt(pid),stock_fisico:parseFloat(adjustments[pid]),nota:'Ajuste inventario fisico'})).filter(a=>{const p=prods.find(x=>x.id==a.producto_id);return p&&a.stock_fisico!==parseFloat(p.stock)});
+    if(changes.length===0)return toast('No hay cambios para guardar','error');
+    if(!confirm('¿Guardar '+changes.length+' ajuste(s) de inventario?'))return;
+    sSaving(true);
+    try{const r=await POST('/products/inventory/adjustment',{adjustments:changes});toast(r.length+' producto(s) ajustado(s) exitosamente');load()}catch(e){toast(e.message,'error')}finally{sSaving(false)}};
+  return <div className="fade" style={{padding:20,height:'100%',overflowY:'auto'}}>
+    <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16}}>
+      <div><h2 style={{fontWeight:700,fontSize:18}}>📋 Ajuste de Inventario</h2><p style={{fontSize:12,color:'#64748b'}}>Compare el stock del sistema con el conteo físico real</p></div>
+      <div style={{display:'flex',gap:8}}>
+        <button className="btn" style={{background:'#6366f1',color:'#fff'}} onClick={()=>sShowMov(!showMov)}>{showMov?'📋 Ver Ajuste':'📜 Historial'}</button>
+        {hasChanges&&<button className="btn btn-g" onClick={saveAll} disabled={saving}>{saving?'Guardando...':'💾 Guardar '+changedCount+' Cambio(s)'}</button>}
+      </div>
+    </div>
+    {showMov?<div className="card">
+      <div style={{padding:'12px 20px',borderBottom:'1px solid #e2e8f0'}}><h3 style={{fontWeight:700}}>📜 Historial de Movimientos</h3></div>
+      {movements.length===0?<p style={{padding:20,textAlign:'center',color:'#94a3b8'}}>No hay movimientos registrados</p>:
+      <div style={{maxHeight:500,overflowY:'auto'}}><table><thead><tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th>Cant.</th><th>Stock Ant.</th><th>Stock Nuevo</th><th>Referencia</th><th>Usuario</th></tr></thead>
+        <tbody>{movements.map((m,i)=><tr key={i}>
+          <td style={{fontSize:11}}>{fmtD(m.created_at)}</td>
+          <td style={{fontSize:12,fontWeight:600}}>{m.producto_nombre}</td>
+          <td><span className={'badge '+(m.tipo==='ajuste'?'bg-yellow':m.tipo==='venta'?'bg-green':'bg-blue')}>{m.tipo}</span></td>
+          <td style={{fontWeight:700}}>{m.cantidad}</td>
+          <td>{m.stock_anterior}</td>
+          <td style={{fontWeight:700}}>{m.stock_nuevo}</td>
+          <td style={{fontSize:11}}>{m.referencia||'-'}</td>
+          <td style={{fontSize:11}}>{m.usuario_nombre||'-'}</td>
+        </tr>)}</tbody></table></div>}
+    </div>:
+    <div>
+      <div style={{marginBottom:12}}><input className="inp" value={q} onChange={e=>sQ(e.target.value)} placeholder="🔍 Buscar producto por nombre o código..." style={{maxWidth:400}}/></div>
+      <div className="card">
+        <div style={{padding:'12px 20px',borderBottom:'1px solid #e2e8f0',display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+          <h3 style={{fontWeight:700}}>Productos ({filtered.length})</h3>
+          {hasChanges&&<span className="badge bg-yellow">{changedCount} cambio(s) pendiente(s)</span>}
+        </div>
+        <div style={{maxHeight:500,overflowY:'auto'}}>
+        <table><thead><tr><th style={{width:60}}>Código</th><th>Producto</th><th style={{width:100,textAlign:'center'}}>Stock Sistema</th><th style={{width:130,textAlign:'center'}}>Stock Físico</th><th style={{width:80,textAlign:'center'}}>Diferencia</th></tr></thead>
+          <tbody>{filtered.map(p=>{
+            const fisico=adjustments[p.id];const hasFisico=fisico!==undefined&&fisico!=='';
+            const dif=hasFisico?parseFloat(fisico)-parseFloat(p.stock):0;
+            const changed=hasFisico&&dif!==0;
+            return <tr key={p.id} style={{background:changed?(dif>0?'#f0fdf4':'#fef2f2'):'transparent'}}>
+              <td style={{fontSize:11,color:'#64748b'}}>{p.codigo_barra||p.id}</td>
+              <td style={{fontWeight:600,fontSize:13}}>{p.nombre}</td>
+              <td style={{textAlign:'center',fontWeight:700,fontSize:14}}>{rnd(p.stock)}</td>
+              <td style={{textAlign:'center'}}><input type="number" className="inp" style={{width:100,textAlign:'center',fontWeight:700,fontSize:14,padding:'4px 8px',border:changed?'2px solid '+(dif>0?'#22c55e':'#ef4444'):'1px solid #e2e8f0'}} value={fisico!==undefined?fisico:''} onChange={e=>setStock(p.id,e.target.value)} placeholder={String(rnd(p.stock))}/></td>
+              <td style={{textAlign:'center',fontWeight:700,color:dif>0?'#22c55e':dif<0?'#ef4444':'#94a3b8'}}>{hasFisico?(dif>0?'+':'')+rnd(dif):'-'}</td>
+            </tr>})}</tbody></table>
+        </div>
+      </div>
+    </div>}
+  </div>};
+
+// ═══════ CASH REGISTER (with Cierre de Mes) ═══════
+// ═══════ DAY SUMMARY (Real-time per user) ═══════
+const DaySummary=({current})=>{
+  const [data,sData]=useState(null);
+  useEffect(()=>{
+    const loadPreview=()=>{GET('/cashregister/preview').then(sData).catch(()=>{})};
+    loadPreview();
+    const iv=setInterval(loadPreview,15000);
+    return()=>clearInterval(iv);
+  },[]);
+  const d=data||{};
+  return <div style={{display:'flex',flexDirection:'column',gap:8}}>
+    <div style={{display:'flex',justifyContent:'space-between',padding:8,background:'#f8fafc',borderRadius:6}}><span>Monto Apertura:</span><span style={{fontWeight:700}}>{fmt(d.monto_apertura||current.monto_inicial||current.monto_apertura)}</span></div>
+    <div style={{display:'flex',justifyContent:'space-between',padding:8,background:'#f0fdf4',borderRadius:6}}><span>Total Ventas:</span><span style={{fontWeight:700,color:'#059669'}}>{fmt(d.total_ventas||0)}</span></div>
+    <div style={{display:'flex',justifyContent:'space-between',padding:8,background:'#f8fafc',borderRadius:6}}><span>💵 Efectivo:</span><span style={{fontWeight:600}}>{fmt(d.ventas_efectivo||0)}</span></div>
+    <div style={{display:'flex',justifyContent:'space-between',padding:8,background:'#f8fafc',borderRadius:6}}><span>💳 Tarjeta:</span><span style={{fontWeight:600}}>{fmt(d.ventas_tarjeta||0)}</span></div>
+    <div style={{display:'flex',justifyContent:'space-between',padding:8,background:'#f8fafc',borderRadius:6}}><span>🏦 Transferencia:</span><span style={{fontWeight:600}}>{fmt(d.ventas_transferencia||0)}</span></div>
+    <div style={{display:'flex',justifyContent:'space-between',padding:8,background:'#f8fafc',borderRadius:6}}><span>N° Ventas:</span><span style={{fontWeight:600}}>{d.num_ventas||0}</span></div>
+    <div style={{display:'flex',justifyContent:'space-between',padding:8,background:'#dbeafe',borderRadius:6}}><span style={{fontWeight:600}}>Esperado en caja:</span><span style={{fontWeight:800,color:'#1e40af'}}>{fmt(d.esperado_en_caja||0)}</span></div>
+  </div>;
+};
+
+const CashRegister=()=>{
+  const [tab,sTab]=useState('caja');
+  const [current,sCurrent]=useState(null);const [hist,sHist]=useState([]);const [monto,sMonto]=useState('');const [loading,sL]=useState(false);
+  // Close modal state
+  const [showClose,sShowClose]=useState(false);const [montoCierre,sMontoCierre]=useState('');const [notaCierre,sNotaCierre]=useState('');const [closePreview,sClosePreview]=useState(null);
+  // Cierre de Mes state
+  const [closings,sClosings]=useState([]);const [fi,sFi]=useState('');const [ff,sFf]=useState('');const [notas,sNotas]=useState('');const [preview,sPreview]=useState(null);const [loadingC,sLC]=useState(false);
+  const load=()=>{GET('/cashregister/current').then(sCurrent);GET('/cashregister/history').then(h=>sHist(h||[]));GET('/cashregister/closings').then(c=>sClosings(c||[]))};
+  useEffect(()=>{
+    load();
+    const now=new Date();const y=now.getFullYear();const m=String(now.getMonth()+1).padStart(2,'0');
+    sFi(y+'-'+m+'-01');
+    const last=new Date(y,now.getMonth()+1,0);
+    sFf(y+'-'+m+'-'+String(last.getDate()).padStart(2,'0'));
+  },[]);
+  const openCash=async()=>{if(!monto||parseFloat(monto)<0)return toast('Ingrese monto inicial válido','error');sL(true);
+    try{await POST('/cashregister/open',{monto_inicial:parseFloat(monto)});toast('Caja abierta');sMonto('');load()}catch(e){toast(e.message,'error')}finally{sL(false)}};
+  // ★ FIXED: Use /cashregister/preview for accurate per-user sales data
+  const openCloseModal=async()=>{
+    try{
+      const r=await GET('/cashregister/preview');
+      sClosePreview(r);
+    }catch(e){console.warn('Preview error:',e);sClosePreview(null)}
+    sMontoCierre('');sNotaCierre('');
+    sShowClose(true);
+    console.log('Modal cierre abierto, showClose=true');
+  };
+  const closeCash=async()=>{sL(true);
+    try{const r=await POST('/cashregister/close',{monto_cierre:parseFloat(montoCierre)||0,nota_cierre:notaCierre});
+      toast('Caja cerrada exitosamente');sShowClose(false);load();
+    }catch(e){toast(e.message,'error')}finally{sL(false)}};
+  const previewClosing=async()=>{if(!fi||!ff)return toast('Seleccione fechas','error');sLC(true);
+    try{
+      const r=await GET('/reports/period-summary?desde='+fi+'&hasta='+ff);
+      sPreview({ventas:r.total_ventas||0,compras:r.total_compras||0,utilidad:r.utilidad||0,num_ventas:r.num_ventas||0,num_compras:r.num_compras||0,canceladas:r.ventas_canceladas||0});
+    }catch(e){toast(e.message,'error');sPreview(null)}finally{sLC(false)}};
+  const createClosing=async()=>{if(!fi||!ff)return toast('Seleccione fechas','error');if(!confirm('¿Confirmar cierre del periodo '+fi+' al '+ff+'?'))return;sLC(true);
+    try{await POST('/cashregister/closings',{fecha_inicio:fi,fecha_fin:ff,notas:notas||''});toast('Cierre de periodo creado exitosamente');sPreview(null);sNotas('');load()}catch(e){toast(e.message,'error')}finally{sLC(false)}};
+  const delClosing=async(id)=>{if(!confirm('¿Eliminar este cierre?'))return;try{await DEL('/cashregister/closings/'+id);toast('Cierre eliminado');load()}catch(e){toast(e.message,'error')}};
+  const tabStyle=(t)=>({padding:'10px 20px',fontWeight:600,fontSize:13,border:'none',cursor:'pointer',borderBottom:tab===t?'3px solid #2563eb':'3px solid transparent',background:'none',color:tab===t?'#2563eb':'#64748b'});
+  // ★ FIXED: esperado uses actual per-user ventas_efectivo from preview
+  const esperado=current?parseFloat(current.monto_inicial||current.monto_apertura||0)+(closePreview?closePreview.ventas_efectivo||0:0):0;
+  const diferencia=montoCierre?(parseFloat(montoCierre)-esperado):0;
+  return <div className="fade" style={{padding:20,height:'100%',overflowY:'auto'}}>
+    <div style={{display:'flex',gap:0,borderBottom:'1px solid #e2e8f0',marginBottom:20}}>
+      <button onClick={()=>sTab('caja')} style={tabStyle('caja')}>💰 Caja Diaria</button>
+      <button onClick={()=>sTab('cierre')} style={tabStyle('cierre')}>📅 Cierre de Mes</button>
+    </div>
+    {/* ═══ CLOSE MODAL ═══ */}
+    <Modal open={showClose} title="🔒 Cerrar Caja" onClose={()=>sShowClose(false)}>
+      <div style={{display:'flex',flexDirection:'column',gap:16}}>
+        <div style={{background:'#f0f9ff',padding:16,borderRadius:10,border:'1px solid #bae6fd'}}>
+          <p style={{fontSize:12,color:'#0369a1',fontWeight:600,marginBottom:8}}>Resumen de la Caja Actual</p>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>
+            <div style={{padding:8,background:'#fff',borderRadius:6}}><p style={{fontSize:10,color:'#64748b'}}>Monto Apertura</p><p style={{fontWeight:700}}>{fmt(current?.monto_inicial||current?.monto_apertura)}</p></div>
+            <div style={{padding:8,background:'#fff',borderRadius:6}}><p style={{fontSize:10,color:'#64748b'}}>Total Ventas</p><p style={{fontWeight:700,color:'#059669'}}>{fmt(closePreview?.total_ventas||0)}</p></div>
+            <div style={{padding:8,background:'#fff',borderRadius:6}}><p style={{fontSize:10,color:'#64748b'}}>💵 Efectivo</p><p style={{fontWeight:700,color:'#059669'}}>{fmt(closePreview?.ventas_efectivo||0)}</p></div>
+            <div style={{padding:8,background:'#fff',borderRadius:6}}><p style={{fontSize:10,color:'#64748b'}}>💳 Tarjeta</p><p style={{fontWeight:700,color:'#6366f1'}}>{fmt(closePreview?.ventas_tarjeta||0)}</p></div>
+            <div style={{padding:8,background:'#fff',borderRadius:6}}><p style={{fontSize:10,color:'#64748b'}}>🏦 Transferencia</p><p style={{fontWeight:700,color:'#0891b2'}}>{fmt(closePreview?.ventas_transferencia||0)}</p></div>
+            <div style={{padding:8,background:'#fff',borderRadius:6}}><p style={{fontSize:10,color:'#64748b'}}>N° Ventas</p><p style={{fontWeight:700}}>{closePreview?.num_ventas||0}</p></div>
+          </div>
+          <div style={{marginTop:8,padding:10,background:'#dbeafe',borderRadius:6,textAlign:'center'}}>
+            <p style={{fontSize:11,color:'#1e40af'}}>💰 Esperado en caja (apertura + efectivo):</p>
+            <p style={{fontSize:20,fontWeight:800,color:'#1e40af'}}>{fmt(esperado)}</p>
+          </div>
+        </div>
+        <div>
+          <label style={{fontSize:13,fontWeight:700,marginBottom:6,display:'block'}}>💵 Monto en caja (conteo físico) *</label>
+          <input className="inp" type="number" value={montoCierre} onChange={e=>sMontoCierre(e.target.value)} placeholder="Ingrese el dinero contado en caja" style={{fontSize:16,padding:'12px',fontWeight:700}} autoFocus/>
+          {montoCierre&&<div style={{marginTop:8,padding:12,borderRadius:8,background:diferencia>=0?'#f0fdf4':'#fef2f2',border:'1px solid '+(diferencia>=0?'#bbf7d0':'#fecaca')}}>
+            <div style={{display:'flex',justifyContent:'space-between'}}><span style={{fontSize:12}}>Esperado en caja:</span><span style={{fontWeight:700}}>{fmt(esperado)}</span></div>
+            <div style={{display:'flex',justifyContent:'space-between',marginTop:4}}><span style={{fontSize:12}}>Conteo físico:</span><span style={{fontWeight:700}}>{fmt(parseFloat(montoCierre))}</span></div>
+            <div style={{display:'flex',justifyContent:'space-between',marginTop:4,paddingTop:4,borderTop:'1px solid '+(diferencia>=0?'#bbf7d0':'#fecaca')}}><span style={{fontSize:13,fontWeight:700}}>Diferencia:</span><span style={{fontWeight:800,fontSize:16,color:diferencia>0?'#059669':diferencia<0?'#dc2626':'#64748b'}}>{diferencia>0?'+':''}{fmt(diferencia)}</span></div>
+          </div>}
+        </div>
+        <div><label style={{fontSize:12,fontWeight:600}}>Nota de cierre (opcional)</label><textarea className="inp" rows={2} value={notaCierre} onChange={e=>sNotaCierre(e.target.value)} placeholder="Observaciones..." style={{resize:'vertical'}}/></div>
+        <div style={{display:'flex',gap:8}}>
+          <button className="btn" style={{flex:1,justifyContent:'center',background:'#e2e8f0',color:'#475569'}} onClick={()=>sShowClose(false)}>Cancelar</button>
+          <button className="btn btn-d" style={{flex:1,justifyContent:'center'}} onClick={closeCash} disabled={loading}>{loading?'Cerrando...':'🔒 Confirmar Cierre'}</button>
+        </div>
+      </div>
+    </Modal>
+    {tab==='caja'&&<div>
+    <div className="grid2" style={{marginBottom:20}}>
+      <div className="card" style={{padding:24}}>
+        <h3 style={{fontWeight:700,fontSize:16,marginBottom:16}}>💰 Estado de Caja</h3>
+        {current?<div>
+          <div style={{background:'#d1fae5',padding:16,borderRadius:10,marginBottom:12}}>
+            <p style={{fontSize:13,color:'#065f46',fontWeight:600}}>✅ CAJA ABIERTA</p>
+            <p style={{fontSize:11,color:'#065f46'}}>Desde: {fmtD(current.fecha_apertura||current.abierta_at)}</p>
+            <p style={{fontSize:20,fontWeight:800,color:'#065f46',marginTop:4}}>Monto inicial: {fmt(current.monto_inicial||current.monto_apertura)}</p>
+          </div>
+          <button className="btn btn-d" onClick={openCloseModal} disabled={loading} style={{width:'100%',justifyContent:'center'}}>🔒 Cerrar Caja</button>
+        </div>:<div>
+          <div style={{background:'#fee2e2',padding:16,borderRadius:10,marginBottom:12}}>
+            <p style={{fontSize:13,color:'#991b1b',fontWeight:600}}>🔒 CAJA CERRADA</p>
+          </div>
+          <div><label style={{fontSize:12,fontWeight:600}}>Monto inicial ($)</label><input className="inp" type="number" value={monto} onChange={e=>sMonto(e.target.value)} placeholder="Ej: 100000" style={{marginBottom:8}}/></div>
+          <button className="btn btn-g" onClick={openCash} disabled={loading} style={{width:'100%',justifyContent:'center'}}>🔓 Abrir Caja</button>
+        </div>}
+      </div>
+      <div className="card" style={{padding:24}}>
+        <h3 style={{fontWeight:700,fontSize:16,marginBottom:16}}>📊 Resumen del Día</h3>
+        {current?<DaySummary current={current}/>:<p style={{color:'#94a3b8',textAlign:'center'}}>Abra la caja para ver el resumen</p>}
+      </div>
+    </div>
+    <div className="card"><div style={{padding:'12px 20px',borderBottom:'1px solid #e2e8f0'}}><h3 style={{fontWeight:700}}>📜 Historial de Caja</h3></div>
+      <table><thead><tr><th>Usuario</th><th>Apertura</th><th>Cierre</th><th>M. Inicial</th><th>M. Cierre</th><th>Ventas</th><th>Diferencia</th><th>Estado</th></tr></thead>
+        <tbody>{hist.map((h,i)=><tr key={i}><td style={{fontWeight:600,fontSize:12}}>{h.usuario_nombre||'-'}</td><td style={{fontSize:11}}>{fmtD(h.fecha_apertura||h.abierta_at)}</td><td style={{fontSize:11}}>{(h.fecha_cierre||h.cerrada_at)?fmtD(h.fecha_cierre||h.cerrada_at):'-'}</td>
+          <td>{fmt(h.monto_inicial||h.monto_apertura)}</td><td>{h.monto_cierre?fmt(h.monto_cierre):'-'}</td><td style={{fontWeight:700,color:'#059669'}}>{fmt(h.total_ventas)}</td>
+          <td style={{fontWeight:600,color:parseFloat(h.diferencia||0)>0?'#059669':parseFloat(h.diferencia||0)<0?'#dc2626':'#64748b'}}>{h.diferencia!=null?fmt(h.diferencia):'-'}</td>
+          <td>{(h.fecha_cierre||h.cerrada_at)?<span className="badge bg-blue">Cerrada</span>:<span className="badge bg-green">Abierta</span>}</td></tr>)}</tbody></table></div>
+    </div>}
+    {tab==='cierre'&&<div>
+      <div className="card" style={{padding:24,marginBottom:20}}>
+        <h3 style={{fontWeight:700,fontSize:16,marginBottom:16}}>📅 Cierre de Periodo / Mes</h3>
+        <div className="grid2" style={{marginBottom:16}}>
+          <div><label style={{fontSize:12,fontWeight:600,marginBottom:4,display:'block'}}>Fecha Inicio</label><input className="inp" type="date" value={fi} onChange={e=>sFi(e.target.value)}/></div>
+          <div><label style={{fontSize:12,fontWeight:600,marginBottom:4,display:'block'}}>Fecha Fin</label><input className="inp" type="date" value={ff} onChange={e=>sFf(e.target.value)}/></div>
+        </div>
+        <div style={{marginBottom:16}}><label style={{fontSize:12,fontWeight:600,marginBottom:4,display:'block'}}>Notas (opcional)</label><textarea className="inp" rows={2} value={notas} onChange={e=>sNotas(e.target.value)} placeholder="Observaciones del periodo..." style={{resize:'vertical'}}/></div>
+        <div style={{display:'flex',gap:8}}>
+          <button className="btn" style={{background:'#6366f1',color:'#fff'}} onClick={previewClosing} disabled={loadingC}>{loadingC?'Calculando...':'👁 Vista Previa'}</button>
+          <button className="btn btn-g" onClick={createClosing} disabled={loadingC}>✅ Crear Cierre</button>
+        </div>
+        {preview&&<div style={{marginTop:16,background:'#f0f9ff',padding:20,borderRadius:10,border:'1px solid #bae6fd'}}>
+          <h4 style={{fontWeight:700,fontSize:14,marginBottom:12,color:'#0369a1'}}>📊 Resumen del Periodo: {fi} al {ff}</h4>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:12}}>
+            <div style={{background:'#fff',padding:12,borderRadius:8,textAlign:'center',border:'1px solid #e2e8f0'}}><p style={{fontSize:11,color:'#64748b'}}>Total Ventas</p><p style={{fontSize:20,fontWeight:800,color:'#059669'}}>{fmt(preview.ventas)}</p><p style={{fontSize:11,color:'#94a3b8'}}>{preview.num_ventas} ventas</p></div>
+            <div style={{background:'#fff',padding:12,borderRadius:8,textAlign:'center',border:'1px solid #e2e8f0'}}><p style={{fontSize:11,color:'#64748b'}}>Total Compras</p><p style={{fontSize:20,fontWeight:800,color:'#dc2626'}}>{fmt(preview.compras)}</p><p style={{fontSize:11,color:'#94a3b8'}}>{preview.num_compras} compras</p></div>
+            <div style={{background:'#fff',padding:12,borderRadius:8,textAlign:'center',border:'1px solid #e2e8f0'}}><p style={{fontSize:11,color:'#64748b'}}>Utilidad Bruta</p><p style={{fontSize:20,fontWeight:800,color:preview.utilidad>=0?'#059669':'#dc2626'}}>{fmt(preview.utilidad)}</p></div>
+          </div>
+        </div>}
+      </div>
+      <div className="card"><div style={{padding:'12px 20px',borderBottom:'1px solid #e2e8f0'}}><h3 style={{fontWeight:700}}>📋 Historial de Cierres</h3></div>
+        {closings.length===0?<p style={{padding:20,textAlign:'center',color:'#94a3b8'}}>No hay cierres registrados</p>:
+        <table><thead><tr><th>Periodo</th><th>Desde</th><th>Hasta</th><th>Ventas</th><th>Compras</th><th>Utilidad</th><th>Usuario</th><th></th></tr></thead>
+          <tbody>{closings.map((c,i)=><tr key={i}>
+            <td><span className="badge bg-blue">{c.periodo||'-'}</span></td>
+            <td style={{fontSize:12}}>{c.fecha_inicio}</td><td style={{fontSize:12}}>{c.fecha_fin}</td>
+            <td style={{fontWeight:700,color:'#059669'}}>{fmt(c.total_ventas)}</td>
+            <td style={{color:'#dc2626'}}>{fmt(c.total_compras)}</td>
+            <td style={{fontWeight:700,color:parseFloat(c.utilidad_bruta||0)>=0?'#059669':'#dc2626'}}>{fmt(c.utilidad_bruta)}</td>
+            <td style={{fontSize:12}}>{c.usuario_nombre||'-'}</td>
+            <td><button className="btn btn-d" style={{padding:'2px 8px',fontSize:11}} onClick={()=>delClosing(c.id)}>🗑</button></td>
+          </tr>)}</tbody></table>}
+      </div>
+    </div>}
+  </div>};
+
+// ═══════ PURCHASES (FIXED) ═══════
+const Purchases=()=>{
+  const [list,sL]=useState([]);const [show,sShow]=useState(false);const [prods,sProds]=useState([]);const [supps,sSupps]=useState([]);
+  const [items,sItems]=useState([{producto_id:'',cantidad:'',costo_unitario:''}]);const [suppId,sSuppId]=useState('');
+  const [showSupp,sShowSupp]=useState(false);const [sf,sSf]=useState({nombre:'',contacto:'',telefono:''});
+  const [showProd,sShowProd]=useState(false);const [pf,sPf]=useState({nombre:'',precio:'',costo:'',stock:'',stock_minimo:'5',codigo_barra:''});
+  const load=()=>{GET('/purchases').then(r=>sL(r.compras||r||[])).catch(()=>sL([]));GET('/products').then(sProds).catch(()=>{});GET('/purchases/suppliers').then(s=>sSupps(Array.isArray(s)?s:[])).catch(()=>sSupps([]))};
+  useEffect(()=>{load()},[]);
+  const addItem=()=>sItems(p=>[...p,{producto_id:'',cantidad:'',costo_unitario:''}]);
+  const updItem=(i,k,v)=>{
+    sItems(prev=>prev.map((x,j)=>{if(j!==i)return x;const u={...x,[k]:v};
+      if(k==='producto_id'&&v){const p=prods.find(pp=>pp.id==v);if(p&&!x.costo_unitario)u.costo_unitario=p.costo||''}
+      return u}))};
+  const remItem=i=>sItems(p=>p.filter((_,j)=>j!==i));
+  const total=items.reduce((s,i)=>(i.cantidad&&i.costo_unitario)?s+(parseFloat(i.cantidad)*parseFloat(i.costo_unitario)):s,0);
+  const save=async()=>{try{const valid=items.filter(i=>i.producto_id&&i.cantidad&&i.costo_unitario);
+    if(!valid.length)return toast('Complete al menos un item con producto, cantidad y costo','error');
+    await POST('/purchases',{proveedor_id:suppId?parseInt(suppId):null,items:valid.map(i=>({producto_id:parseInt(i.producto_id),cantidad:parseInt(i.cantidad),costo_unitario:parseFloat(i.costo_unitario)}))});
+    toast('✅ Compra registrada!');sShow(false);sItems([{producto_id:'',cantidad:'',costo_unitario:''}]);sSuppId('');load()}catch(e){toast(e.message,'error')}};
+  const saveSupp=async()=>{if(!sf.nombre)return toast('Nombre requerido','error');
+    try{const s=await POST('/purchases/suppliers',sf);toast('Proveedor creado');sShowSupp(false);sSf({nombre:'',contacto:'',telefono:''});
+      await GET('/purchases/suppliers').then(s=>sSupps(Array.isArray(s)?s:[]));sSuppId(String(s.id))}catch(e){toast(e.message,'error')}};
+  const saveProd=async()=>{if(!pf.nombre||!pf.precio)return toast('Nombre y precio requeridos','error');
+    try{const p=await POST('/products',pf);toast('Producto creado: '+p.nombre);sShowProd(false);sPf({nombre:'',precio:'',costo:'',stock:'',stock_minimo:'5',codigo_barra:''});
+      const newProds=await GET('/products');sProds(newProds||[])}catch(e){toast(e.message,'error')}};
+  return <div className="fade" style={{padding:20,height:'100%',overflowY:'auto'}}>
+    <div style={{display:'flex',justifyContent:'space-between',marginBottom:16,alignItems:'center'}}>
+      <div><h2 style={{fontWeight:700}}>🚚 Compras / Ingresos de Mercancía</h2><p style={{fontSize:12,color:'#64748b'}}>{list.length} compras registradas</p></div>
+      <button className="btn btn-p" onClick={()=>sShow(true)}>+ Nueva Compra</button>
+    </div>
+    <div className="card"><table><thead><tr><th>Fecha</th><th>Folio</th><th>Proveedor</th><th>Items</th><th>Total</th></tr></thead>
+      <tbody>{list.map((p,i)=><tr key={i}><td style={{fontSize:12}}>{fmtD(p.created_at)}</td><td style={{fontWeight:600,color:'#2563eb',fontSize:12}}>{p.folio||'-'}</td><td>{p.proveedor_nombre||'Sin proveedor'}</td><td>{p.num_productos}</td><td style={{fontWeight:700}}>{fmt(p.total)}</td></tr>)}</tbody></table>
+      {list.length===0&&<p style={{textAlign:'center',padding:40,color:'#94a3b8'}}>📦 No hay compras registradas<br/><span style={{fontSize:12}}>Haga clic en "+ Nueva Compra" para registrar una</span></p>}
+    </div>
+    {/* Modal Nueva Compra */}
+    <Modal open={show} onClose={()=>sShow(false)} title="🚚 Nueva Compra" w={750}>
+      <div style={{marginBottom:14}}>
+        <label style={{fontSize:12,fontWeight:600}}>Proveedor (opcional)</label>
+        <div style={{display:'flex',gap:8,marginTop:4}}>
+          <select className="inp" value={suppId} onChange={e=>sSuppId(e.target.value)} style={{flex:1}}>
+            <option value="">— Sin proveedor —</option>{supps.map(s=><option key={s.id} value={s.id}>{s.nombre}</option>)}
+          </select>
+          <button className="btn btn-s btn-sm" onClick={()=>sShowSupp(true)} style={{whiteSpace:'nowrap'}}>+ Nuevo</button>
+        </div>
+      </div>
+      <label style={{fontSize:12,fontWeight:600}}>Productos a ingresar</label>
+      <div style={{marginTop:6,marginBottom:8,fontSize:11,color:'#64748b',display:'grid',gridTemplateColumns:'3fr 1fr 1fr 20px',gap:6,paddingRight:4}}>
+        <span>Producto</span><span>Cantidad</span><span>Costo Unit.</span><span></span>
+      </div>
+      {items.map((item,i)=><div key={i} style={{display:'flex',gap:6,marginBottom:8,alignItems:'center'}}>
+        <div style={{flex:3,display:'flex',gap:4}}>
+          <select className="inp" value={item.producto_id} onChange={e=>updItem(i,'producto_id',e.target.value)} style={{flex:1}}>
+            <option value="">Seleccionar producto...</option>{prods.map(p=><option key={p.id} value={p.id}>{p.nombre} (Stock: {p.stock})</option>)}
+          </select>
+          {i===0&&<button className="btn btn-s btn-sm" onClick={()=>sShowProd(true)} style={{whiteSpace:'nowrap',fontSize:11}} title="Crear producto nuevo">+ Prod</button>}
+        </div>
+        <input className="inp" type="number" value={item.cantidad} onChange={e=>updItem(i,'cantidad',e.target.value)} placeholder="Cant." style={{flex:1,textAlign:'center'}} min="1"/>
+        <input className="inp" type="number" value={item.costo_unitario} onChange={e=>updItem(i,'costo_unitario',e.target.value)} placeholder="$ Costo" style={{flex:1,textAlign:'right'}}/>
+        {items.length>1?<button style={{background:'none',border:'none',color:'#dc2626',cursor:'pointer',fontSize:16,padding:2}} onClick={()=>remItem(i)}>✕</button>:<span style={{width:20}}/>}
+      </div>)}
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginTop:4,marginBottom:14}}>
+        <button className="btn btn-s btn-sm" onClick={addItem}>+ Agregar otro producto</button>
+        {total>0&&<span style={{fontWeight:700,fontSize:16,color:'#1e40af'}}>Total: {fmt(total)}</span>}
+      </div>
+      <button className="btn btn-g" onClick={save} style={{width:'100%',justifyContent:'center',padding:'12px 0',fontSize:15}}>
+        ✅ Registrar Compra {total>0?'— '+fmt(total):''}
+      </button>
+    </Modal>
+    {/* Modal Nuevo Proveedor */}
+    <Modal open={showSupp} onClose={()=>sShowSupp(false)} title="👤 Nuevo Proveedor">
+      <div style={{display:'flex',flexDirection:'column',gap:10}}>
+        <div><label style={{fontSize:12,fontWeight:600}}>Nombre *</label><input className="inp" value={sf.nombre} onChange={e=>sSf({...sf,nombre:e.target.value})} autoFocus/></div>
+        <div className="grid2"><div><label style={{fontSize:12,fontWeight:600}}>Contacto</label><input className="inp" value={sf.contacto} onChange={e=>sSf({...sf,contacto:e.target.value})}/></div>
+          <div><label style={{fontSize:12,fontWeight:600}}>Teléfono</label><input className="inp" value={sf.telefono} onChange={e=>sSf({...sf,telefono:e.target.value})}/></div></div>
+        <button className="btn btn-p" onClick={saveSupp}>Crear Proveedor</button>
+      </div>
+    </Modal>
+    {/* Modal Crear Producto desde Compras */}
+    <Modal open={showProd} onClose={()=>sShowProd(false)} title="📦 Crear Producto Nuevo">
+      <div style={{display:'flex',flexDirection:'column',gap:10}}>
+        <div><label style={{fontSize:12,fontWeight:600}}>Nombre *</label><input className="inp" value={pf.nombre} onChange={e=>sPf({...pf,nombre:e.target.value})} autoFocus/></div>
+        <div className="grid2">
+          <div><label style={{fontSize:12,fontWeight:600}}>Costo de Compra</label><input className="inp" type="number" value={pf.costo} onChange={e=>sPf({...pf,costo:e.target.value})} placeholder="Ej: 5000"/></div>
+          <div><label style={{fontSize:12,fontWeight:600}}>Precio de Venta *</label><input className="inp" type="number" value={pf.precio} onChange={e=>sPf({...pf,precio:e.target.value})} placeholder="Ej: 8000"/></div>
+        </div>
+        <div className="grid2">
+          <div><label style={{fontSize:12,fontWeight:600}}>Stock Inicial</label><input className="inp" type="number" value={pf.stock} onChange={e=>sPf({...pf,stock:e.target.value})} placeholder="0"/></div>
+          <div><label style={{fontSize:12,fontWeight:600}}>Stock Mínimo</label><input className="inp" type="number" value={pf.stock_minimo} onChange={e=>sPf({...pf,stock_minimo:e.target.value})}/></div>
+        </div>
+        <div><label style={{fontSize:12,fontWeight:600}}>Código de Barras</label><input className="inp" value={pf.codigo_barra} onChange={e=>sPf({...pf,codigo_barra:e.target.value})} placeholder="Escanear o escribir (opcional)"/></div>
+        <button className="btn btn-g" onClick={saveProd} style={{marginTop:4}}>✅ Crear Producto</button>
+      </div>
+    </Modal>
+  </div>};
+
+// ═══════ ALERTS - Feature 4: Stock Alerts ═══════
+const Alerts=({onClose})=>{
+  const [alerts,sAlerts]=useState([]);const [loading,sL]=useState(true);
+  const load=()=>{sL(true);GET('/alerts').then(a=>{sAlerts(a||[]);sL(false)}).catch(()=>sL(false))};
+  useEffect(()=>{load()},[]);
+  const markRead=async(id)=>{await PUT('/alerts/'+id+'/read',{});load()};
+  const markAllRead=async()=>{await PUT('/alerts/read-all',{});toast('Todas marcadas como leídas');load()};
+  const refresh=async()=>{await POST('/alerts/refresh',{});toast('Alertas actualizadas');load()};
+  return <div className="fade" style={{padding:20,height:'100%',overflowY:'auto'}}>
+    <div style={{display:'flex',justifyContent:'space-between',marginBottom:16,alignItems:'center'}}>
+      <h2 style={{fontWeight:700}}>⚠️ Alertas de Stock ({alerts.filter(a=>!a.leida).length} nuevas)</h2>
+      <div style={{display:'flex',gap:8}}>
+        <button className="btn btn-s btn-sm" onClick={refresh}>🔄 Actualizar</button>
+        <button className="btn btn-p btn-sm" onClick={markAllRead}>✅ Marcar todas leídas</button>
+        {onClose&&<button className="btn btn-s btn-sm" onClick={onClose}>Cerrar</button>}
+      </div>
+    </div>
+    {loading?<p style={{textAlign:'center',color:'#94a3b8'}}>Cargando...</p>:
+    alerts.length===0?<div className="card" style={{padding:40,textAlign:'center'}}><p style={{fontSize:40}}>✅</p><p style={{color:'#059669',fontWeight:600}}>No hay alertas pendientes</p></div>:
+    <div style={{display:'flex',flexDirection:'column',gap:8}}>
+      {alerts.map(a=><div key={a.id} className="card" style={{padding:14,display:'flex',alignItems:'center',gap:12,borderLeft:a.leida?'4px solid #e2e8f0':a.tipo==='critico'?'4px solid #dc2626':'4px solid #f59e0b'}}>
+        <span style={{fontSize:24}}>{a.tipo==='critico'?'🔴':'🟡'}</span>
+        <div style={{flex:1}}>
+          <p style={{fontWeight:a.leida?400:700,fontSize:13}}>{a.producto_nombre||'Producto'}</p>
+          <p style={{fontSize:12,color:'#64748b'}}>{a.mensaje}</p>
+          <p style={{fontSize:11,color:'#94a3b8'}}>{fmtD(a.created_at)}</p>
+        </div>
+        {!a.leida&&<button className="btn btn-s btn-sm" onClick={()=>markRead(a.id)}>✓ Leída</button>}
+      </div>)}
+    </div>}
+  </div>};
+
+// ═══════ REPORTS - Feature 8: Excel Export ═══════
+const Reports=()=>{
+  const [tab,sTab]=useState('ventas');const [sales,sSales]=useState([]);const [from,sFrom]=useState('');const [to,sTo]=useState('');
+  const [rankProd,sRankProd]=useState([]);const [invVal,sInvVal]=useState(null);const [profit,sProfit]=useState(null);
+  const [salesByMethod,sSBM]=useState([]);const [salesByHour,sSBH]=useState([]);
+  const [selSale,sSelSale]=useState(null);const [selItems,sSelItems]=useState([]);
+  const viewSale=async(id)=>{
+    try{const r=await GET('/sales/'+id);sSelSale(r.venta);sSelItems(r.venta.items||[]);}catch(e){toast(e.message,'error')}
+  };
+  const printTicket=async(id)=>{
+    try{const r=await GET('/sales/'+id+'/ticket');
+      const w=window.open('','_blank','width=350,height=600');
+      w.document.write('<pre style="font-family:monospace;font-size:12px;width:280px;margin:0 auto">'+r.ticket+'</pre>');
+      w.document.close();setTimeout(()=>{w.print()},400);
+    }catch(e){toast(e.message,'error')}
+  };
+  const printInvoice=(sale,items)=>{
+    const w=window.open('','_blank','width=800,height=600');
+    const cfg=sale._config||{};
+    let itemsHtml=items.map(it=>{
+      const bruto=parseFloat(it.precio_unitario)*parseFloat(it.cantidad);
+      const desc=parseFloat(it.descuento_monto||0);
+      return `<tr><td>${it.producto_nombre||it.nombre}</td><td style="text-align:center">${it.cantidad}</td><td style="text-align:right">$${parseInt(it.precio_unitario).toLocaleString()}</td><td style="text-align:right">${desc>0?'-$'+parseInt(desc).toLocaleString():'-'}</td><td style="text-align:right;font-weight:700">$${parseInt(it.subtotal).toLocaleString()}</td></tr>`;
+    }).join('');
+    const descTotal=parseFloat(sale.descuento||0)+items.reduce((s,i)=>s+parseFloat(i.descuento_monto||0),0);
+    const subtBruto=items.reduce((s,i)=>s+parseFloat(i.precio_unitario)*parseFloat(i.cantidad),0);
+    w.document.write(`<html><head><title>Factura ${sale.folio}</title><style>body{font-family:Arial,sans-serif;margin:30px;color:#333}h1{color:#1e40af;margin:0}table{width:100%;border-collapse:collapse;margin:16px 0}th,td{border:1px solid #d1d5db;padding:8px}th{background:#f1f5f9;font-size:12px}td{font-size:13px}.header{display:flex;justify-content:space-between;margin-bottom:20px;border-bottom:2px solid #1e40af;padding-bottom:16px}.totals{text-align:right;margin-top:16px;font-size:14px}.totals div{margin:4px 0}@media print{body{margin:10px}}</style></head><body>
+    <div class="header"><div><h1>${sale._config?.nombre_negocio||'POS PRO'}</h1><p>${sale._config?.direccion||''}</p><p>Tel: ${sale._config?.telefono||''}</p><p>NIT: ${sale._config?.rfc||''}</p></div><div style="text-align:right"><h2>FACTURA</h2><p><strong>Folio:</strong> ${sale.folio}</p><p><strong>Fecha:</strong> ${new Date(sale.created_at).toLocaleString('es-CO')}</p><p><strong>Cajero:</strong> ${sale.usuario_nombre||''}</p></div></div>
+    ${sale.cliente_nombre?`<div style="background:#f8fafc;padding:12px;border-radius:8px;margin-bottom:16px"><strong>Cliente:</strong> ${sale.cliente_nombre}</div>`:''}
+    <table><thead><tr><th>Producto</th><th>Cant</th><th>Precio Unit.</th><th>Descuento</th><th>Subtotal</th></tr></thead><tbody>${itemsHtml}</tbody></table>
+    <div class="totals"><div><strong>Subtotal:</strong> $${parseInt(subtBruto).toLocaleString()}</div>${descTotal>0?`<div style="color:#dc2626"><strong>Descuento:</strong> -$${parseInt(descTotal).toLocaleString()}</div>`:''}${parseFloat(sale.impuesto||0)>0?`<div><strong>IVA:</strong> $${parseInt(sale.impuesto).toLocaleString()}</div>`:''}<div style="font-size:20px;font-weight:800;color:#1e40af;margin-top:8px;padding-top:8px;border-top:2px solid #1e40af">TOTAL: $${parseInt(sale.total).toLocaleString()}</div><div style="margin-top:4px"><strong>Método:</strong> ${sale.metodo_pago}</div>${sale.metodo_pago==='efectivo'&&parseFloat(sale.monto_recibido)>0?`<div><strong>Recibido:</strong> $${parseInt(sale.monto_recibido).toLocaleString()} | <strong>Cambio:</strong> $${parseInt(sale.cambio||0).toLocaleString()}</div>`:''}</div>
+    </body></html>`);w.document.close();setTimeout(()=>{w.print()},400);
+  };
+  const load=()=>{
+    const params=(from||to)?`?from=${from||''}&to=${to||''}`:'';
+    GET('/sales'+params).then(r=>sSales(r.ventas||r||[]));
+    GET('/reports/products-ranking'+params).then(r=>sRankProd(r||[]));
+    GET('/reports/inventory-valuation').then(sInvVal);
+    GET('/reports/profit-analysis'+params).then(sProfit);
+    GET('/reports/sales-by-method'+params).then(r=>sSBM(r||[]));
+    GET('/reports/sales-by-hour'+params).then(r=>sSBH(r||[]));
+  };
+  useEffect(()=>{load()},[]);
+  // Feature 8: Excel export
+  const exportExcel=async(tipo)=>{
+    try{const params=(from||to)?`?from=${from||''}&to=${to||''}`:'';
+      const r=await fetch(API+'/reports/export/'+tipo+params,{headers:{'Authorization':'Bearer '+T.get()}});
+      if(!r.ok)throw new Error('Error al exportar');
+      const blob=await r.blob();const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');a.href=url;a.download=tipo+'_reporte.xlsx';a.click();URL.revokeObjectURL(url);
+      toast('Excel descargado: '+tipo)}catch(e){toast(e.message,'error')}};
+
+  const colors=['#2563eb','#059669','#d97706','#dc2626','#7c3aed','#0891b2'];
+  return <div className="fade" style={{padding:20,height:'100%',overflowY:'auto'}}>
+    <div style={{display:'flex',justifyContent:'space-between',marginBottom:16,alignItems:'center',flexWrap:'wrap',gap:8}}>
+      <div style={{display:'flex',gap:4}}>{['ventas','ranking','inventario','utilidades','graficas'].map(t=>
+        <button key={t} className={tab===t?"btn btn-p btn-sm":"btn btn-s btn-sm"} onClick={()=>sTab(t)} style={{textTransform:'capitalize'}}>{t}</button>)}</div>
+      <div style={{display:'flex',gap:8,alignItems:'center'}}>
+        <input type="date" className="inp" value={from} onChange={e=>sFrom(e.target.value)} style={{width:140,fontSize:12}}/>
+        <span>a</span>
+        <input type="date" className="inp" value={to} onChange={e=>sTo(e.target.value)} style={{width:140,fontSize:12}}/>
+        <button className="btn btn-s btn-sm" onClick={load}>🔍 Filtrar</button>
+      </div>
+    </div>
+    {/* Feature 8: Export buttons */}
+    <div style={{display:'flex',gap:6,marginBottom:16}}>
+      <button className="btn btn-g btn-sm" onClick={()=>exportExcel('ventas')}>📥 Excel Ventas</button>
+      <button className="btn btn-g btn-sm" onClick={()=>exportExcel('inventario')}>📥 Excel Inventario</button>
+      <button className="btn btn-g btn-sm" onClick={()=>exportExcel('utilidades')}>📥 Excel Utilidades</button>
+      <button className="btn btn-g btn-sm" onClick={()=>exportExcel('creditos')}>📥 Excel Créditos</button>
+    </div>
+
+    {tab==='ventas'&&<div className="card"><table><thead><tr><th>Folio</th><th>Fecha</th><th>Cliente</th><th>Items</th><th>Método</th><th>Descuento</th><th>Total</th><th>Tipo</th><th>Acciones</th></tr></thead>
+      <tbody>{sales.map(s=><tr key={s.id} style={{cursor:'pointer'}} onClick={()=>viewSale(s.id)}>
+        <td style={{fontWeight:600,color:'#2563eb'}}>{s.folio}</td><td style={{fontSize:12}}>{fmtD(s.created_at)}</td>
+        <td>{s.cliente_nombre||'-'}</td><td>{s.num_productos}</td><td><span className="badge bg-blue">{s.metodo_pago}</span></td>
+        <td>{(parseFloat(s.descuento||0)+parseFloat(s.descuento_items||0))>0?<span style={{color:'#dc2626'}}>-{fmt(parseFloat(s.descuento||0)+parseFloat(s.descuento_items||0))}</span>:'-'}</td>
+        <td style={{fontWeight:700}}>{fmt(s.total)}</td>
+        <td>{s.es_credito?<span className="badge bg-purple">Crédito</span>:s.estado==='cancelada'?<span className="badge bg-red">Cancelada</span>:<span className="badge bg-green">Contado</span>}</td>
+        <td onClick={e=>e.stopPropagation()} style={{display:'flex',gap:4}}>
+          <button className="btn btn-s btn-sm" title="Ver detalle" onClick={()=>viewSale(s.id)}>👁️</button>
+          <button className="btn btn-s btn-sm" title="Imprimir tiquete" onClick={()=>printTicket(s.id)}>🧾</button>
+        </td>
+      </tr>)}</tbody></table></div>}
+
+    {/* Sale Detail Modal */}
+    <Modal open={!!selSale} onClose={()=>sSelSale(null)} title={`Detalle Venta ${selSale?.folio||''}`} w={700}>
+      {selSale&&<div>
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,marginBottom:16}}>
+          <div style={{background:'#f8fafc',padding:12,borderRadius:8}}>
+            <p style={{fontSize:11,color:'#64748b',fontWeight:600,marginBottom:6}}>INFORMACIÓN</p>
+            <p><strong>Folio:</strong> {selSale.folio}</p>
+            <p><strong>Fecha:</strong> {new Date(selSale.created_at).toLocaleString('es-CO')}</p>
+            <p><strong>Cajero:</strong> {selSale.usuario_nombre}</p>
+            <p><strong>Método:</strong> {selSale.metodo_pago}</p>
+            <p><strong>Estado:</strong> <span className={`badge ${selSale.estado==='completada'?'bg-green':'bg-red'}`}>{selSale.estado}</span></p>
+            {selSale.nota&&<p><strong>Nota:</strong> {selSale.nota}</p>}
+          </div>
+          <div style={{background:'#f8fafc',padding:12,borderRadius:8}}>
+            <p style={{fontSize:11,color:'#64748b',fontWeight:600,marginBottom:6}}>CLIENTE</p>
+            <p><strong>Nombre:</strong> {selSale.cliente_nombre||'Público General'}</p>
+            <p style={{fontSize:11,color:'#64748b',fontWeight:600,marginTop:12,marginBottom:6}}>MONTOS</p>
+            <p><strong>Subtotal:</strong> {fmt(selItems.reduce((s,i)=>s+parseFloat(i.precio_unitario)*parseFloat(i.cantidad),0))}</p>
+            {(parseFloat(selSale.descuento||0)+selItems.reduce((s,i)=>s+parseFloat(i.descuento_monto||0),0))>0&&
+              <p style={{color:'#dc2626'}}><strong>Descuento:</strong> -{fmt(parseFloat(selSale.descuento||0)+selItems.reduce((s,i)=>s+parseFloat(i.descuento_monto||0),0))}</p>}
+            {parseFloat(selSale.impuesto||0)>0&&<p><strong>IVA:</strong> {fmt(selSale.impuesto)}</p>}
+            {selSale.metodo_pago==='efectivo'&&parseFloat(selSale.monto_recibido)>0&&<>
+              <p><strong>Recibido:</strong> {fmt(selSale.monto_recibido)}</p>
+              <p><strong>Cambio:</strong> {fmt(selSale.cambio||0)}</p>
+            </>}
+          </div>
+        </div>
+        <table><thead><tr><th>Producto</th><th style={{textAlign:'center'}}>Cant</th><th style={{textAlign:'right'}}>Precio Unit.</th><th style={{textAlign:'right'}}>Descuento</th><th style={{textAlign:'right'}}>Subtotal</th></tr></thead>
+        <tbody>{selItems.map((it,i)=>{const desc=parseFloat(it.descuento_monto||0);return <tr key={i}>
+          <td style={{fontWeight:600}}>{it.producto_nombre||it.nombre}</td>
+          <td style={{textAlign:'center'}}>{it.cantidad}</td>
+          <td style={{textAlign:'right'}}>{fmt(it.precio_unitario)}</td>
+          <td style={{textAlign:'right',color:desc>0?'#dc2626':''}}>{desc>0?'-'+fmt(desc):'-'}</td>
+          <td style={{textAlign:'right',fontWeight:700}}>{fmt(it.subtotal)}</td>
+        </tr>})}</tbody></table>
+        <div style={{textAlign:'right',fontSize:22,fontWeight:800,color:'#2563eb',marginTop:12,paddingTop:12,borderTop:'2px solid #2563eb'}}>
+          TOTAL: {fmt(selSale.total)}
+        </div>
+        <div style={{display:'flex',gap:8,marginTop:16,justifyContent:'flex-end',flexWrap:'wrap'}}>
+          <button className="btn btn-s" onClick={()=>printTicket(selSale.id)}>🧾 Imprimir Tiquete</button>
+          <button className="btn btn-p" onClick={()=>{selSale._config={};GET('/sales/'+selSale.id).then(r=>{selSale._config=r.config||{};printInvoice(selSale,selItems)});}}>📄 Imprimir Factura</button>
+          <button className="btn btn-pdf btn-sm" onClick={()=>{GET('/sales/'+selSale.id).then(r=>{downloadPDF(r.venta,r.venta?.items||selItems,r.config||{})})}}>📥 PDF</button>
+          <button className="btn btn-share btn-sm" onClick={()=>{GET('/sales/'+selSale.id).then(r=>{sharePDF(r.venta,r.venta?.items||selItems,r.config||{})})}}>📤 Compartir</button>
+        </div>
+      </div>}
+    </Modal>
+
+    {tab==='ranking'&&<div className="card"><table><thead><tr><th>#</th><th>Producto</th><th>Cantidad</th><th>Ingresos</th></tr></thead>
+      <tbody>{rankProd.map((r,i)=><tr key={i}><td style={{fontWeight:700,color:'#2563eb'}}>{i+1}</td><td style={{fontWeight:600}}>{r.nombre}</td>
+        <td>{r.cantidad_total}</td><td style={{fontWeight:700}}>{fmt(r.ingresos_total)}</td></tr>)}</tbody></table></div>}
+
+    {tab==='inventario'&&invVal&&<div>
+      <div className="grid3" style={{marginBottom:16}}>
+        <div className="stat-card"><div className="stat-icon" style={{background:'#2563eb'}}>📦</div><div><p style={{fontSize:11,color:'#64748b',fontWeight:600}}>VALOR TOTAL INVENTARIO</p><p style={{fontSize:18,fontWeight:800}}>{fmt(invVal.valor_total)}</p></div></div>
+        <div className="stat-card"><div className="stat-icon" style={{background:'#059669'}}>💰</div><div><p style={{fontSize:11,color:'#64748b',fontWeight:600}}>VALOR VENTA POTENCIAL</p><p style={{fontSize:18,fontWeight:800}}>{fmt(invVal.valor_venta)}</p></div></div>
+        <div className="stat-card"><div className="stat-icon" style={{background:'#7c3aed'}}>📊</div><div><p style={{fontSize:11,color:'#64748b',fontWeight:600}}>TOTAL UNIDADES</p><p style={{fontSize:18,fontWeight:800}}>{invVal.total_unidades}</p></div></div>
+      </div>
+    </div>}
+
+    {tab==='utilidades'&&profit&&<div>
+      <div className="grid3" style={{marginBottom:16}}>
+        <div className="stat-card"><div className="stat-icon" style={{background:'#059669'}}>💰</div><div><p style={{fontSize:11,color:'#64748b',fontWeight:600}}>INGRESOS</p><p style={{fontSize:18,fontWeight:800}}>{fmt(profit.ingresos)}</p></div></div>
+        <div className="stat-card"><div className="stat-icon" style={{background:'#dc2626'}}>📉</div><div><p style={{fontSize:11,color:'#64748b',fontWeight:600}}>COSTOS</p><p style={{fontSize:18,fontWeight:800}}>{fmt(profit.costos)}</p></div></div>
+        <div className="stat-card"><div className="stat-icon" style={{background:'#7c3aed'}}>📈</div><div><p style={{fontSize:11,color:'#64748b',fontWeight:600}}>UTILIDAD ({profit.margen_promedio||0}%)</p><p style={{fontSize:18,fontWeight:800,color:profit.utilidad>=0?'#059669':'#dc2626'}}>{fmt(profit.utilidad)}</p></div></div>
+      </div>
+    </div>}
+
+    {tab==='graficas'&&<div>
+      <div className="grid2" style={{marginBottom:16}}>
+        <div className="card" style={{padding:16}}>
+          <h4 style={{fontWeight:700,marginBottom:12}}>💳 Ventas por Método</h4>
+          {salesByMethod.length>0?<div>{salesByMethod.map((m,i)=>{const max=Math.max(...salesByMethod.map(x=>x.total||0),1);
+            return <div key={i} style={{display:'flex',alignItems:'center',gap:8,marginBottom:8}}>
+              <span style={{fontSize:12,width:80,textAlign:'right'}}>{m.metodo_pago||'N/A'}</span>
+              <div style={{flex:1,background:'#f1f5f9',borderRadius:4,height:20,overflow:'hidden'}}>
+                <div style={{width:(m.total/max*100)+'%',height:'100%',background:colors[i%colors.length],borderRadius:4,transition:'width .5s'}}/>
+              </div>
+              <span style={{fontSize:11,fontWeight:600,width:100}}>{fmt(m.total)}</span>
+            </div>})}</div>:<p style={{color:'#94a3b8',textAlign:'center'}}>Sin datos</p>}
+        </div>
+        <div className="card" style={{padding:16}}>
+          <h4 style={{fontWeight:700,marginBottom:12}}>🕐 Ventas por Hora</h4>
+          {salesByHour.length>0?<div style={{display:'flex',alignItems:'flex-end',gap:3,height:150}}>
+            {salesByHour.map((h,i)=>{const max=Math.max(...salesByHour.map(x=>x.total||0),1);
+              return <div key={i} style={{flex:1,textAlign:'center'}}>
+                <div style={{background:colors[i%colors.length],height:Math.max((h.total/max)*120,2),borderRadius:'3px 3px 0 0',margin:'0 auto',width:'80%'}}/>
+                <span style={{fontSize:9}}>{h.hora||i}</span>
+              </div>})}
+          </div>:<p style={{color:'#94a3b8',textAlign:'center'}}>Sin datos</p>}
+        </div>
+      </div>
+    </div>}
+  </div>};
+
+// ═══════ ADMIN - Feature 9: Backup ═══════
+const Admin=()=>{
+  const [tab,sTab]=useState('backup');const [backups,sBackups]=useState([]);const [users,sUsers]=useState([]);
+  const [config,sConfig]=useState({});const [loading,sL]=useState(false);
+  const [showUser,sShowUser]=useState(false);const [editUser,sEditUser]=useState(null);
+  const [uf,sUf]=useState({username:'',password:'',nombre:'',rol:'cajero'});
+  const load=()=>{
+    GET('/backup/history').then(b=>sBackups(b||[])).catch(()=>{});
+    GET('/admin/users').then(u=>sUsers(u||[])).catch(()=>{});
+    GET('/reports/config').then(c=>{if(Array.isArray(c)){const obj={};c.forEach(x=>obj[x.clave]=x.valor);sConfig(obj)}else sConfig(c||{})}).catch(()=>{});
+  };
+  useEffect(()=>{load()},[]);
+  // Feature 9: Manual backup
+  const doBackup=async()=>{sL(true);try{const r=await POST('/backup',{});toast('Backup creado: '+r.filename);load()}catch(e){toast(e.message,'error')}finally{sL(false)}};
+  const downloadBackup=async()=>{try{const r=await fetch(API+'/backup/download',{headers:{'Authorization':'Bearer '+T.get()}});
+    if(!r.ok)throw new Error('Error');const blob=await r.blob();const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download='backup_pospro.db';a.click();toast('Backup descargado')}catch(e){toast(e.message,'error')}};
+  const restoreBackup=async(archivo)=>{if(!confirm('¿Restaurar backup '+archivo+'? Se creará un respaldo previo.'))return;
+    try{await POST('/backup/restore',{archivo});toast('Base de datos restaurada');setTimeout(()=>location.reload(),1500)}catch(e){toast(e.message,'error')}};
+  // Users
+  const openNewUser=()=>{sUf({username:'',password:'',nombre_completo:'',rol:'cajero'});sEditUser(null);sShowUser(true)};
+  const openEditUser=u=>{sUf({username:u.username,password:'',nombre_completo:u.nombre_completo||'',rol:u.rol});sEditUser(u);sShowUser(true)};
+  const saveUser=async()=>{try{
+    if(editUser){await PUT('/admin/users/'+editUser.id,uf)}else{await POST('/admin/users',uf)}
+    toast('Usuario guardado');sShowUser(false);load()}catch(e){toast(e.message,'error')}};
+  const delUser=async(id)=>{if(!confirm('¿Eliminar usuario?'))return;try{await DEL('/admin/users/'+id);toast('Eliminado');load()}catch(e){toast(e.message,'error')}};
+  const saveConfig=async()=>{try{await PUT('/reports/config',config);toast('Configuración guardada')}catch(e){toast(e.message,'error')}};
+  const [resetConf,sResetConf]=useState('');const [resetOpts,sResetOpts]=useState({borrar_productos:false,borrar_clientes:false});
+  const resetData=async()=>{if(resetConf!=='BORRAR TODO')return toast('Escriba BORRAR TODO para confirmar','error');
+    if(!confirm('⚠️ ÚLTIMA ADVERTENCIA: Esto eliminará TODOS los datos de ventas, compras e inventario. ¿Continuar?'))return;
+    try{await POST('/admin/reset-data',{confirmacion:'BORRAR TODO',...resetOpts});
+      toast('✅ Datos reiniciados');sResetConf('');sResetOpts({borrar_productos:false,borrar_clientes:false});
+      setTimeout(()=>location.reload(),1500)}catch(e){toast(e.message,'error')}};
+
+  return <div className="fade" style={{padding:20,height:'100%',overflowY:'auto'}}>
+    <div style={{display:'flex',gap:4,marginBottom:16}}>
+      {['backup','usuarios','config','reset'].map(t=><button key={t} className={tab===t?"btn btn-p btn-sm":"btn btn-s btn-sm"} onClick={()=>sTab(t)} style={{textTransform:'capitalize'}}>{t==='backup'?'💾 Backup':t==='usuarios'?'👥 Usuarios':t==='config'?'⚙️ Configuración':'🗑️ Reset'}</button>)}
+    </div>
+
+    {tab==='backup'&&<div>
+      <div className="grid3" style={{marginBottom:20}}>
+        <div className="card" style={{padding:20,textAlign:'center',cursor:'pointer'}} onClick={doBackup}>
+          <p style={{fontSize:36}}>💾</p><p style={{fontWeight:700,marginTop:8}}>Crear Backup</p><p style={{fontSize:12,color:'#64748b'}}>Respaldo manual ahora</p>
+        </div>
+        <div className="card" style={{padding:20,textAlign:'center',cursor:'pointer'}} onClick={downloadBackup}>
+          <p style={{fontSize:36}}>📥</p><p style={{fontWeight:700,marginTop:8}}>Descargar BD</p><p style={{fontSize:12,color:'#64748b'}}>Descargar archivo .db</p>
+        </div>
+        <div className="card" style={{padding:20,textAlign:'center'}}>
+          <p style={{fontSize:36}}>⏰</p><p style={{fontWeight:700,marginTop:8}}>Backup Auto</p><p style={{fontSize:12,color:config.backup_auto_activo==='1'?'#059669':'#64748b'}}>{config.backup_auto_activo==='1'?'Activo':'Inactivo'}</p>
+        </div>
+      </div>
+      <div className="card"><div style={{padding:'12px 20px',borderBottom:'1px solid #e2e8f0'}}><h3 style={{fontWeight:700}}>📜 Historial de Backups</h3></div>
+        <table><thead><tr><th>Archivo</th><th>Fecha</th><th>Tamaño</th><th>Tipo</th><th>Acciones</th></tr></thead>
+          <tbody>{backups.map((b,i)=><tr key={i}><td style={{fontSize:12,fontWeight:600}}>{b.nombre_archivo}</td><td style={{fontSize:12}}>{fmtD(b.created_at)}</td>
+            <td style={{fontSize:12}}>{(b.tamano_bytes/1024).toFixed(0)} KB</td><td><span className="badge bg-blue">{b.tipo||'manual'}</span></td>
+            <td><button className="btn btn-s btn-sm" onClick={()=>restoreBackup(b.nombre_archivo)}>🔄 Restaurar</button></td></tr>)}</tbody></table>
+        {backups.length===0&&<p style={{textAlign:'center',padding:20,color:'#94a3b8'}}>Sin backups aún. Cree uno ahora.</p>}
+      </div>
+    </div>}
+
+    {tab==='usuarios'&&<div>
+      <div style={{display:'flex',justifyContent:'space-between',marginBottom:12}}><h3 style={{fontWeight:700}}>👥 Usuarios</h3><button className="btn btn-p btn-sm" onClick={openNewUser}>+ Nuevo Usuario</button></div>
+      <div className="card"><table><thead><tr><th>Usuario</th><th>Nombre</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody>{users.map(u=><tr key={u.id}><td style={{fontWeight:600}}>{u.username}</td><td>{u.nombre_completo||u.nombre}</td>
+          <td><span className={`badge ${u.rol==='admin'?'bg-purple':u.rol==='supervisor'?'bg-blue':'bg-green'}`}>{u.rol}</span></td>
+          <td><span className="badge bg-green">Activo</span></td>
+          <td><div style={{display:'flex',gap:4}}><button className="btn btn-s btn-sm" onClick={()=>openEditUser(u)}>✏️</button>
+            {u.username!=='admin'&&<button className="btn btn-sm" style={{background:'#fee2e2',color:'#dc2626',border:'none'}} onClick={()=>delUser(u.id)}>🗑️</button>}
+          </div></td></tr>)}</tbody></table></div>
+      <Modal open={showUser} onClose={()=>sShowUser(false)} title={editUser?'Editar Usuario':'Nuevo Usuario'}>
+        <div style={{display:'flex',flexDirection:'column',gap:12}}>
+          <div><label style={{fontSize:12,fontWeight:600}}>Username</label><input className="inp" value={uf.username} onChange={e=>sUf({...uf,username:e.target.value})} disabled={!!editUser}/></div>
+          <div><label style={{fontSize:12,fontWeight:600}}>{editUser?'Nueva Contraseña (dejar vacío para no cambiar)':'Contraseña'}</label><input className="inp" type="password" value={uf.password} onChange={e=>sUf({...uf,password:e.target.value})}/></div>
+          <div><label style={{fontSize:12,fontWeight:600}}>Nombre</label><input className="inp" value={uf.nombre_completo} onChange={e=>sUf({...uf,nombre_completo:e.target.value})}/></div>
+          <div><label style={{fontSize:12,fontWeight:600}}>Rol</label><select className="inp" value={uf.rol} onChange={e=>sUf({...uf,rol:e.target.value})}>
+            <option value="cajero">Cajero</option><option value="supervisor">Supervisor</option><option value="admin">Admin</option></select></div>
+          <button className="btn btn-p" onClick={saveUser}>{editUser?'Guardar':'Crear'}</button>
+        </div>
+      </Modal>
+    </div>}
+
+    {tab==='config'&&<div className="card" style={{padding:20}}>
+      <h3 style={{fontWeight:700,marginBottom:16}}>⚙️ Configuración del Sistema</h3>
+      <div style={{display:'flex',flexDirection:'column',gap:12}}>
+        <div><label style={{fontSize:12,fontWeight:600}}>Nombre del Negocio</label><input className="inp" value={config.nombre_negocio||''} onChange={e=>sConfig({...config,nombre_negocio:e.target.value})}/></div>
+        <div><label style={{fontSize:12,fontWeight:600}}>NIT/RIF</label><input className="inp" value={config.nit||''} onChange={e=>sConfig({...config,rfc:e.target.value})}/></div>
+        <div><label style={{fontSize:12,fontWeight:600}}>Dirección</label><input className="inp" value={config.direccion||''} onChange={e=>sConfig({...config,direccion:e.target.value})}/></div>
+        <div><label style={{fontSize:12,fontWeight:600}}>Teléfono</label><input className="inp" value={config.telefono||''} onChange={e=>sConfig({...config,telefono:e.target.value})}/></div>
+        <div><label style={{fontSize:12,fontWeight:600}}>Pie de ticket</label><input className="inp" value={config.ticket_footer||''} onChange={e=>sConfig({...config,ticket_footer:e.target.value})}/></div>
+        <div className="grid2">
+          <div><label style={{fontSize:12,fontWeight:600}}>Días crédito por defecto</label><input className="inp" type="number" value={config.dias_credito_default||30} onChange={e=>sConfig({...config,dias_credito_default:e.target.value})}/></div>
+          <div><label style={{fontSize:12,fontWeight:600}}>Backup automático</label><select className="inp" value={config.backup_auto_activo||'0'} onChange={e=>sConfig({...config,backup_auto_activo:e.target.value})}>
+            <option value="1">Activo</option><option value="0">Inactivo</option></select></div>
+        </div>
+        <button className="btn btn-p" onClick={saveConfig}>💾 Guardar Configuración</button>
+      </div>
+    </div>}
+    {/* Reset Data Tab */}
+    {tab==='reset'&&<div className="card" style={{padding:20}}>
+      <h3 style={{fontWeight:700,marginBottom:8,color:'#dc2626'}}>🗑️ Reiniciar / Borrar Datos</h3>
+      <p style={{fontSize:13,color:'#64748b',marginBottom:16}}>Esta acción eliminará datos de ventas, compras, movimientos de inventario y caja. Se creará un backup automático antes de borrar.</p>
+      <div style={{background:'#fef2f2',border:'2px solid #fecaca',borderRadius:10,padding:16,marginBottom:16}}>
+        <p style={{fontWeight:700,color:'#991b1b',marginBottom:10}}>⚠️ ZONA DE PELIGRO</p>
+        <p style={{fontSize:12,marginBottom:8}}>Se eliminarán:</p>
+        <ul style={{fontSize:12,color:'#7f1d1d',paddingLeft:16,marginBottom:12}}>
+          <li>Todas las ventas y sus detalles</li>
+          <li>Todas las compras registradas</li>
+          <li>Movimientos de inventario</li>
+          <li>Aperturas y cierres de caja</li>
+          <li>Historial de precios</li>
+          <li>Cuentas por cobrar y abonos</li>
+          <li>Alertas de stock</li>
+          <li>El stock de productos se pondrá en 0</li>
+        </ul>
+        <div style={{display:'flex',flexDirection:'column',gap:10}}>
+          <label style={{fontSize:12,display:'flex',alignItems:'center',gap:6}}>
+            <input type="checkbox" checked={resetOpts.borrar_productos} onChange={e=>sResetOpts({...resetOpts,borrar_productos:e.target.checked})}/>
+            <span>También borrar <strong>TODOS los productos y categorías</strong></span>
+          </label>
+          <label style={{fontSize:12,display:'flex',alignItems:'center',gap:6}}>
+            <input type="checkbox" checked={resetOpts.borrar_clientes} onChange={e=>sResetOpts({...resetOpts,borrar_clientes:e.target.checked})}/>
+            <span>También borrar <strong>TODOS los clientes</strong> (excepto Consumidor Final)</span>
+          </label>
+        </div>
+      </div>
+      <div style={{marginBottom:12}}>
+        <label style={{fontSize:12,fontWeight:700,color:'#dc2626'}}>Escriba "BORRAR TODO" para confirmar:</label>
+        <input className="inp" value={resetConf} onChange={e=>sResetConf(e.target.value)} placeholder="BORRAR TODO" 
+          style={{borderColor:'#fca5a5',marginTop:4,textAlign:'center',fontSize:16,fontWeight:700,letterSpacing:2}}/>
+      </div>
+      <button className="btn" onClick={resetData} disabled={resetConf!=='BORRAR TODO'}
+        style={{width:'100%',background:resetConf==='BORRAR TODO'?'#dc2626':'#e5e7eb',color:resetConf==='BORRAR TODO'?'#fff':'#9ca3af',
+          padding:'12px 0',fontSize:14,fontWeight:700,border:'none',borderRadius:8,cursor:resetConf==='BORRAR TODO'?'pointer':'not-allowed'}}>
+        🗑️ REINICIAR DATOS DEL SISTEMA
+      </button>
+    </div>}
+  </div>};
+
+// ═══════ MAIN APP ═══════
+const App=()=>{
+  const [user,sUser]=useState(null);const [page,sPage]=useState('dashboard');const [alerts,sAlerts]=useState({stock_bajo:0,creditos:0});const [checking,sChecking]=useState(true);const [showAlerts,sShowAlerts]=useState(false);
+
+  // Check existing session
+  useEffect(()=>{
+    if(T.get()){GET('/auth/me').then(u=>{sUser({...u,nombre:u.nombre||u.nombre_completo});sChecking(false)}).catch(()=>{T.set(null);sChecking(false)})}
+    else sChecking(false);
+  },[]);
+
+  // Poll alerts
+  useEffect(()=>{
+    if(!user)return;
+    const loadAlerts=()=>{GET('/alerts/count').then(a=>sAlerts({stock_bajo:a?.stock_bajo||0,creditos:0})).catch(()=>{})};
+    loadAlerts();
+    const iv=setInterval(loadAlerts,30000);
+    return()=>clearInterval(iv);
+  },[user]);
+
+  const logout=()=>{T.set(null);sUser(null);sPage('dashboard')};
+  const [mobileMenu,sMobileMenu]=useState(false);
+
+  if(checking)return <div style={{height:'100vh',display:'flex',alignItems:'center',justifyContent:'center'}}><p style={{color:'#94a3b8'}}>Cargando...</p></div>;
+  if(!user)return <><Toast/><Login onLogin={u=>{sUser(u);sPage('dashboard')}}/></>;
+
+  const titles={dashboard:'📊 Dashboard',pos:'🛒 Punto de Venta',products:'📦 Productos',inventory:'📋 Ajuste de Inventario',clients:'👥 Clientes',credits:'💳 Créditos',purchases:'🚚 Compras',cashregister:'💰 Caja Registradora',reports:'📈 Reportes',admin:'⚙️ Administración',alerts:'⚠️ Alertas'};
+  const pg=showAlerts?'alerts':page;
+
+  return <div style={{display:'flex',height:'100vh'}}>
+    <Toast/>
+    {/* Mobile overlay */}
+    <div className={`sidebar-overlay ${mobileMenu?'open':''}`} onClick={()=>sMobileMenu(false)}/>
+    {/* Sidebar */}
+    <div className={`sidebar ${mobileMenu?'open':''}`}>
+      <div style={{padding:'12px 16px',borderBottom:'1px solid #e2e8f0'}}>
+        <div style={{display:'flex',alignItems:'center',gap:8}}>
+          <div style={{width:36,height:36,background:'#2563eb',borderRadius:8,display:'flex',alignItems:'center',justifyContent:'center',color:'#fff',fontWeight:800,fontSize:14}}>P</div>
+          <div><p style={{fontWeight:700,fontSize:13}}>POS PRO</p><p style={{fontSize:10,color:'#64748b'}}>v3.0 • Mobile</p></div>
+        </div>
+      </div>
+      <nav style={{flex:1,padding:'8px 0',overflowY:'auto'}}>
+        {[{id:'dashboard',icon:'📊',label:'Dashboard'},{id:'pos',icon:'🛒',label:'Punto de Venta'},{id:'products',icon:'📦',label:'Productos'},{id:'inventory',icon:'📋',label:'Ajuste Inventario'},{id:'clients',icon:'👥',label:'Clientes'},
+          {id:'credits',icon:'💳',label:'Créditos'},{id:'purchases',icon:'🚚',label:'Compras'},{id:'cashregister',icon:'💰',label:'Caja'},{id:'reports',icon:'📈',label:'Reportes'},
+          ...(user.rol==='admin'?[{id:'admin',icon:'⚙️',label:'Admin'}]:[])
+        ].map(item=>(
+          <button key={item.id} className={`sb-item ${(pg===item.id||(pg==='alerts'&&item.id==='dashboard'))?'sb-active':''}`} onClick={()=>{sPage(item.id);sShowAlerts(false);sMobileMenu(false)}}>
+            <span>{item.icon}</span><span>{item.label}</span>
+            {item.id==='credits'&&alerts.creditos>0&&<span className="badge bg-yellow" style={{marginLeft:'auto',fontSize:10}}>{alerts.creditos}</span>}
+          </button>
+        ))}
+      </nav>
+      <div style={{padding:12,borderTop:'1px solid #e2e8f0'}}>
+        <div style={{display:'flex',alignItems:'center',gap:8}}>
+          <div style={{width:32,height:32,background:'#e2e8f0',borderRadius:'50%',display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:700}}>{(user.nombre||'U')[0]}</div>
+          <div style={{flex:1,minWidth:0}}><p style={{fontSize:12,fontWeight:600,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{user.nombre}</p><p style={{fontSize:10,color:'#64748b'}}>{user.rol}</p></div>
+        </div>
+      </div>
+    </div>
+    {/* Main */}
+    <div style={{flex:1,display:'flex',flexDirection:'column',overflow:'hidden'}}>
+      {/* Mobile header */}
+      <div className="mobile-header">
+        <button onClick={()=>sMobileMenu(true)}>☰</button>
+        <h2>{titles[pg]||'POS PRO'}</h2>
+      </div>
+      <div style={{height:48,background:'#fff',borderBottom:'1px solid #e2e8f0',display:'flex',alignItems:'center',justifyContent:'space-between',padding:'0 20px',flexShrink:0}}>
+        <h1 style={{fontSize:16,fontWeight:700}}>{titles[pg]||''}</h1>
+        <div style={{display:'flex',alignItems:'center',gap:8}}>
+          {alerts.stock_bajo>0&&<button onClick={()=>sShowAlerts(!showAlerts)} style={{position:'relative',background:'none',border:'none',cursor:'pointer',fontSize:18,padding:4}} title="Alertas de stock">
+            ⚠️<span style={{position:'absolute',top:-2,right:-4,background:'#dc2626',color:'#fff',fontSize:9,width:16,height:16,borderRadius:'50%',display:'flex',alignItems:'center',justifyContent:'center',fontWeight:700}}>{alerts.stock_bajo}</span>
+          </button>}
+          <button onClick={logout} style={{background:'none',border:'1px solid #e2e8f0',borderRadius:6,padding:'4px 10px',fontSize:12,cursor:'pointer',color:'#64748b'}} title="Cerrar sesión">🚪 Salir</button>
+        </div>
+      </div>
+      <div style={{flex:1,overflow:'hidden'}}>
+        {pg==='dashboard'&&<Dashboard/>}
+        {pg==='pos'&&<POS onGoToCash={()=>sPage('cashregister')}/>}
+        {pg==='products'&&<Products/>}
+        {pg==='inventory'&&<InventoryAdjust/>}
+        {pg==='clients'&&<Clients/>}
+        {pg==='credits'&&<Credits/>}
+        {pg==='purchases'&&<Purchases/>}
+        {pg==='cashregister'&&<CashRegister/>}
+        {pg==='reports'&&<Reports/>}
+        {pg==='admin'&&<Admin/>}
+        {pg==='alerts'&&<Alerts onClose={()=>sShowAlerts(false)}/>}
+      </div>
+    </div>
+  </div>;
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "POS PRO Mobile",
+  "short_name": "POS PRO",
+  "description": "Sistema Punto de Venta - El Rincón del Aseo",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1e40af",
+  "theme_color": "#1e40af",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='96' fill='%231e40af'/><text x='256' y='340' text-anchor='middle' fill='white' font-size='260' font-weight='bold' font-family='Helvetica'>P</text></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
